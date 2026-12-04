@@ -1,0 +1,19 @@
+# Roadmap & Ideen
+
+## Jetzt
+- [ ] Erster Xcode-Build von Plan/Übungen/Teilen-Erweiterung, Compilerfehler beheben (siehe CLAUDE.md)
+- [ ] Auf dem iPhone testen: Plan-Tab, Übungen-Tab, Teilen aus Instagram/YouTube, Erinnerungen
+- [ ] App-Icon (aktuell Standard-Icon)
+
+## Danach (vom Nutzer noch nicht entschieden – erst fragen)
+- Geführter Workout-Modus für Core-Tage: Übung für Übung mit Timer/Countdown und Ansage
+- Läufe in Apple Health schreiben (HealthKit)
+- Live Activity auf dem Sperrbildschirm während des Laufs
+- Ergebnis von 5-km-/10-km-Test automatisch erkennen und Zielzeit vorschlagen
+- Verlauf: Wochenkilometer gegen Plan vergleichen
+
+## Erledigt
+- v1: GPS-Tracking, Pace, Kilometer-Splits mit Sprachansage, Verlauf, Statistik mit Countdown
+- v2: Trainingsplan (17 Wochen), Übungsbibliothek mit Skizzen, Teilen-Erweiterung, Erinnerungen
+- v3: Eigengewicht-Stufen ab Woche 5, Faszienrolle, Schienbeinheben
+- Umzug ins Git-Repo mit Build-/Install-Skripten und Skizzen-Werkzeugen

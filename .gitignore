@@ -1,0 +1,18 @@
+# Xcode
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# macOS
+.DS_Store
+
+# Python (tools/)
+__pycache__/
+*.pyc
+tools/sketches/preview.png
+
+# Claude Code – lokale Einstellungen
+.claude/settings.local.json
