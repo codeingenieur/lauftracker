@@ -31,6 +31,7 @@
 		4C1C0000000000000000004A /* TextRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000048 /* TextRecognizer.swift */; };
 		4C1C0000000000000000004C /* ExerciseImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C0000000000000000004B /* ExerciseImport.swift */; };
 		4C1C0000000000000000004E /* ImportReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C0000000000000000004D /* ImportReviewView.swift */; };
+		4C1C00000000000000000050 /* PlanSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C0000000000000000004F /* PlanSettingsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -85,6 +86,7 @@
 		4C1C00000000000000000048 /* TextRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognizer.swift; sourceTree = "<group>"; };
 		4C1C0000000000000000004B /* ExerciseImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseImport.swift; sourceTree = "<group>"; };
 		4C1C0000000000000000004D /* ImportReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportReviewView.swift; sourceTree = "<group>"; };
+		4C1C0000000000000000004F /* PlanSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanSettingsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -129,6 +131,7 @@
 				4C1C0000000000000000004D /* ImportReviewView.swift */,
 				4C1C00000000000000000006 /* LaufTrackerApp.swift */,
 				4C1C00000000000000000007 /* Models.swift */,
+				4C1C0000000000000000004F /* PlanSettingsView.swift */,
 				4C1C00000000000000000008 /* PlanView.swift */,
 				4C1C00000000000000000009 /* RecordView.swift */,
 				4C1C0000000000000000000A /* Reminders.swift */,
@@ -287,6 +290,7 @@
 				4C1C0000000000000000004E /* ImportReviewView.swift in Sources */,
 				4C1C00000000000000000019 /* LaufTrackerApp.swift in Sources */,
 				4C1C0000000000000000001A /* Models.swift in Sources */,
+				4C1C00000000000000000050 /* PlanSettingsView.swift in Sources */,
 				4C1C0000000000000000001B /* PlanView.swift in Sources */,
 				4C1C0000000000000000001C /* RecordView.swift in Sources */,
 				4C1C0000000000000000001D /* Reminders.swift in Sources */,

@@ -51,14 +51,10 @@ struct PlanView: View {
 
                 ForEach(weeks.filter { $0.index >= firstVisible }) { week in
                     Section {
-                        ForEach(week.sessions) { session in
-                            NavigationLink(value: session) {
-                                SessionRow(
-                                    session: session,
-                                    done: isDone(session, doneKeys, runDays),
-                                    showsDay: true,
-                                    onToggle: { toggle(session) })
-                            }
+                        ForEach(week.days) { day in
+                            DayRow(
+                                day: day, showsDay: true,
+                                isDone: { isDone($0, doneKeys, runDays) }, onToggle: toggle)
                         }
                     } header: {
                         WeekHeader(week: week, isCurrent: week.index == currentWeek)
@@ -69,8 +65,9 @@ struct PlanView: View {
             .navigationDestination(for: PlanSession.self) { session in
                 SessionDetailView(
                     session: session,
-                    done: isDone(session, doneKeys, runDays),
-                    onToggle: { toggle(session) })
+                    extras: weeks.flatMap(\.days).first { $0.main?.id == session.id }?.extras ?? [],
+                    isDone: { isDone($0, doneKeys, runDays) },
+                    onToggle: toggle)
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -89,24 +86,16 @@ struct PlanView: View {
     @ViewBuilder
     private func todaySection(weeks: [PlanWeek], doneKeys: Set<String>, runDays: Set<String>) -> some View {
         let todayKey = TrainingPlan.dayKey(Date())
-        let today = weeks.flatMap(\.sessions).filter { TrainingPlan.dayKey($0.date) == todayKey }
+        let today = weeks.flatMap(\.days).first { $0.id == todayKey }
         Section {
             if Date() < TrainingPlan.start {
                 Label(
                     "Der Plan startet am Montag, 7. Dezember. Bis dahin: locker bleiben und die Übungen ausprobieren.",
                     systemImage: "calendar.badge.clock")
-            } else if today.isEmpty {
-                Label("Ruhetag – Erholung gehört zum Training.", systemImage: "bed.double")
+            } else if let today, today.main != nil {
+                DayRow(day: today, showsDay: false, isDone: { isDone($0, doneKeys, runDays) }, onToggle: toggle)
             } else {
-                ForEach(today) { session in
-                    NavigationLink(value: session) {
-                        SessionRow(
-                            session: session,
-                            done: isDone(session, doneKeys, runDays),
-                            showsDay: false,
-                            onToggle: { toggle(session) })
-                    }
-                }
+                Label("Ruhetag – Erholung gehört zum Training.", systemImage: "bed.double")
             }
         } header: {
             Text("Heute")
@@ -164,6 +153,84 @@ struct WeekHeader: View {
     }
 }
 
+/// One plan day: the main task as a full row, add-ons (stretching after the run) small underneath,
+/// or a quiet "Ruhetag" line.
+struct DayRow: View {
+    let day: PlanDay
+    let showsDay: Bool
+    let isDone: (PlanSession) -> Bool
+    let onToggle: (PlanSession) -> Void
+
+    var body: some View {
+        if let main = day.main {
+            NavigationLink(value: main) {
+                VStack(alignment: .leading, spacing: 6) {
+                    SessionRow(session: main, done: isDone(main), showsDay: showsDay, onToggle: { onToggle(main) })
+                    ForEach(day.extras) { extra in
+                        AddOnRow(session: extra, done: isDone(extra), onToggle: { onToggle(extra) })
+                            // Line up with the main title: day column (28) + icon (28) + spacing.
+                            .padding(.leading, showsDay ? 80 : 40)
+                    }
+                }
+            }
+        } else {
+            HStack(spacing: 12) {
+                if showsDay {
+                    DayLabel(date: day.date)
+                }
+                Image(systemName: "bed.double")
+                    .frame(width: 28)
+                Text("Ruhetag")
+            }
+            .font(.subheadline)
+            .foregroundStyle(.tertiary)
+        }
+    }
+}
+
+/// Weekday and day of month, e.g. "Di" over "8".
+struct DayLabel: View {
+    let date: Date
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(TrainingPlan.weekdayShort[TrainingPlan.weekdayIndex(date)])
+                .font(.caption.bold())
+            Text(date.formatted(.dateTime.day()))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .frame(width: 28)
+    }
+}
+
+/// A small extra on top of the day's main task, ticked off separately.
+struct AddOnRow: View {
+    let session: PlanSession
+    let done: Bool
+    let onToggle: () -> Void
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "plus")
+                .font(.caption2.bold())
+            Text("\(session.title) · \(session.minutes)′")
+                .font(.caption)
+                .strikethrough(done, color: .secondary)
+            Spacer(minLength: 4)
+            Button(action: onToggle) {
+                Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                    .font(.body)
+                    .foregroundStyle(done ? Color.green : Color.secondary)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(
+                done ? "\(session.title) als offen markieren" : "\(session.title) als erledigt markieren")
+        }
+        .foregroundStyle(.secondary)
+    }
+}
+
 struct SessionRow: View {
     let session: PlanSession
     let done: Bool
@@ -173,14 +240,7 @@ struct SessionRow: View {
     var body: some View {
         HStack(spacing: 12) {
             if showsDay {
-                VStack(spacing: 0) {
-                    Text(TrainingPlan.weekdayShort[TrainingPlan.weekdayIndex(session.date)])
-                        .font(.caption.bold())
-                    Text(session.date.formatted(.dateTime.day()))
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(width: 28)
+                DayLabel(date: session.date)
             }
             Image(systemName: session.kind.icon)
                 .font(.title3)
@@ -213,13 +273,16 @@ struct SessionRow: View {
 
 struct SessionDetailView: View {
     let session: PlanSession
-    let done: Bool
-    let onToggle: () -> Void
+    /// Add-ons after the main task, e.g. stretching after the run.
+    var extras: [PlanSession] = []
+    let isDone: (PlanSession) -> Bool
+    let onToggle: (PlanSession) -> Void
     @Query(sort: [SortDescriptor(\Exercise.sortIndex), SortDescriptor(\Exercise.createdAt)])
     private var allExercises: [Exercise]
 
     var body: some View {
         let exercises = TrainingPlan.exercises(for: session, from: allExercises)
+        let done = isDone(session)
         List {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
@@ -265,132 +328,45 @@ struct SessionDetailView: View {
             }
 
             Section {
-                Button(action: onToggle) {
+                Button {
+                    onToggle(session)
+                } label: {
                     Label(
                         done ? "Als offen markieren" : "Als erledigt markieren",
                         systemImage: done ? "arrow.uturn.backward.circle" : "checkmark.circle.fill")
                 }
             }
+
+            ForEach(extras) { extra in
+                extraSection(extra)
+            }
         }
         .navigationTitle(session.title)
         .navigationBarTitleDisplayMode(.inline)
     }
-}
 
-struct PlanSettingsView: View {
-    @Environment(\.dismiss) private var dismiss
-    @AppStorage(RacketSport.Key.weekday) private var tennisWeekday = RacketSport.standard.weekday ?? -1
-    @AppStorage(RacketSport.Key.everyOtherWeek) private var everyOtherWeek = RacketSport.standard.everyOtherWeek
-    @AppStorage(RacketSport.Key.parity) private var weekParity = RacketSport.standard.parity
-    @AppStorage(RacketSport.Key.name) private var sportName = RacketSport.standard.name
-    @AppStorage("remindersOn") private var remindersOn = false
-    @AppStorage("reminderMinutes") private var reminderMinutes = 18 * 60
-    @State private var denied = false
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Picker("Sportart", selection: $sportName) {
-                        ForEach(RacketSport.names, id: \.self) { Text($0).tag($0) }
-                    }
-                    Picker("Tag", selection: $tennisWeekday) {
-                        Text("Kein \(sportName)").tag(-1)
-                        ForEach(0..<7, id: \.self) { day in
-                            Text(TrainingPlan.weekdayNames[day]).tag(day)
-                        }
-                    }
-                    if tennisWeekday >= 0 {
-                        Picker("Rhythmus", selection: $everyOtherWeek) {
-                            Text("Jede Woche").tag(false)
-                            Text("Alle 2 Wochen").tag(true)
-                        }
-                        if everyOtherWeek {
-                            Picker("Nächster Termin", selection: $weekParity) {
-                                ForEach(nextWeeks, id: \.self) { week in
-                                    Text(
-                                        TrainingPlan.date(week: week, weekday: tennisWeekday),
-                                        format: .dateTime.weekday(.abbreviated).day().month()
-                                    )
-                                    .tag(week % 2)
-                                }
-                            }
-                        }
-                    }
-                } header: {
-                    Text("Tennis & Padel")
-                } footer: {
-                    Text("Läufe und Core-Einheiten werden automatisch um deinen \(sportName)-Tag herum gelegt.")
-                }
-
-                Section {
-                    Toggle("Tägliche Erinnerung", isOn: $remindersOn)
-                    if remindersOn {
-                        DatePicker("Uhrzeit", selection: reminderTime, displayedComponents: .hourAndMinute)
-                    }
-                } footer: {
-                    if denied {
-                        Text(
-                            "Mitteilungen sind für LaufTracker ausgeschaltet. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen."
-                        )
-                    } else {
-                        Text("Erinnert dich an Trainingstagen an die Einheiten des Tages.")
-                    }
+    /// "Danach: Dehnen nach dem Lauf" with its exercises and its own tick.
+    private func extraSection(_ extra: PlanSession) -> some View {
+        let extraDone = isDone(extra)
+        return Section {
+            Text(extra.detail)
+                .font(.subheadline)
+            ForEach(TrainingPlan.exercises(for: extra, from: allExercises)) { exercise in
+                NavigationLink {
+                    ExerciseDetailView(exercise: exercise)
+                } label: {
+                    ExerciseRow(exercise: exercise)
                 }
             }
-            .navigationTitle("Plan-Einstellungen")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig") { dismiss() }
-                }
+            Button {
+                onToggle(extra)
+            } label: {
+                Label(
+                    extraDone ? "\(extra.title) als offen markieren" : "\(extra.title) erledigt",
+                    systemImage: extraDone ? "arrow.uturn.backward.circle" : "checkmark.circle.fill")
             }
-            .onChange(of: remindersOn) { _, isOn in
-                Task {
-                    if isOn {
-                        let granted = await Reminders.requestPermission()
-                        if !granted {
-                            remindersOn = false
-                            denied = true
-                        }
-                    }
-                    await Reminders.refresh()
-                }
-            }
-            .onChange(of: reminderMinutes) { _, _ in
-                Task { await Reminders.refresh() }
-            }
-            .onChange(of: sport) { _, _ in
-                Task { await Reminders.refresh() }
-            }
+        } header: {
+            Label("Danach: \(extra.title) · \(extra.minutes)′", systemImage: extra.kind.icon)
         }
-    }
-
-    private var sport: RacketSport {
-        RacketSport(
-            weekday: tennisWeekday >= 0 ? tennisWeekday : nil,
-            everyOtherWeek: everyOtherWeek, parity: weekParity, name: sportName)
-    }
-
-    /// The next two plan weeks in which the chosen weekday is still ahead – to pick the biweekly rhythm.
-    private var nextWeeks: [Int] {
-        let today = TrainingPlan.calendar.startOfDay(for: Date())
-        var week = TrainingPlan.weekIndex(for: today) ?? 0
-        if TrainingPlan.date(week: week, weekday: max(tennisWeekday, 0)) < today { week += 1 }
-        return [week, week + 1]
-    }
-
-    private var reminderTime: Binding<Date> {
-        Binding(
-            get: {
-                Calendar.current.date(
-                    bySettingHour: reminderMinutes / 60, minute: reminderMinutes % 60,
-                    second: 0, of: Date()) ?? Date()
-            },
-            set: { date in
-                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
-                reminderMinutes = (parts.hour ?? 18) * 60 + (parts.minute ?? 0)
-            }
-        )
     }
 }

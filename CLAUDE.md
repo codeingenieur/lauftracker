@@ -55,7 +55,8 @@ LaufTracker/                 App target
   HealthViews.swift          Watch workout row/detail, heart-rate zones, stats sections for fitness + weekly load
   Models.swift               SwiftData: Run, Exercise, SessionDone; ExerciseCategory; Fmt (formatting)
   TrainingPlan.swift         Plan as a pure function (nothing stored), racket-sport logic, exercise picks per session
-  PlanView.swift             Plan tab, session detail, settings (racket sport day, reminders)
+  PlanView.swift             Plan tab: one row per day (main task + add-ons like stretching), session detail
+  PlanSettingsView.swift     Plan settings (racket sport day and rhythm, reminders)
   Reminders.swift            Local notifications, always the next 30 days
   ExercisesView.swift        Library, detail, editing with sketch picker
   ExerciseLibrary.swift      Built-in exercises (versioned seeds) + ShareImporter

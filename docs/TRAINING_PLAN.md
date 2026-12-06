@@ -40,6 +40,9 @@ The phase names and session texts shown in the app are German ("Einstieg", "Grun
   longer holds – no new exercises.
 - Tibialis raises and calf raises stay in throughout (Achilles tendon and shins are beginners' weak spots).
 - After regular runs: stretching (10 min). After the long run or a test: rolling & stretching (15 min).
+  In the app these are add-ons: the plan tab shows one row per day with the main task (run, padel, core,
+  mobility) and the stretching small underneath (user feedback Dec 6: "I want to see the big task of each day").
+  They keep their own session ids and ticks; days without a main task show as rest days.
 - Saturday is mobility & foam roller; the rolling exercises alternate between Saturday and Sunday.
 
 ## Adjusting after the tests

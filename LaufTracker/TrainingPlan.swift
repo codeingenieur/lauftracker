@@ -38,6 +38,22 @@ struct PlanSession: Identifiable, Hashable {
     var id: String { "\(TrainingPlan.dayKey(date))-\(kind.rawValue)" }
 }
 
+/// One day of the plan as the user thinks of it: the main task (run, racket sport, strength, mobility) plus
+/// small add-ons such as stretching after a run. A day without a main task is a rest day.
+/// Only a view on `PlanWeek.sessions` – the sessions and their ids (and so the stored ticks) stay the same.
+struct PlanDay: Identifiable {
+    let date: Date
+    let main: PlanSession?
+    let extras: [PlanSession]
+
+    var id: String { TrainingPlan.dayKey(date) }
+}
+
+extension SessionKind {
+    /// Stretching and rolling only ever follow a run on the same day; they are not a day's main task.
+    var isAddOn: Bool { self == .stretch || self == .recovery }
+}
+
 /// A training week with phase and focus.
 struct PlanWeek: Identifiable {
     let index: Int
@@ -48,6 +64,17 @@ struct PlanWeek: Identifiable {
 
     var id: Int { index }
     var end: Date { Calendar.current.date(byAdding: .day, value: 6, to: start) ?? start }
+
+    /// All seven days, rest days included.
+    var days: [PlanDay] {
+        (0..<7).compactMap { offset in
+            guard let date = Calendar.current.date(byAdding: .day, value: offset, to: start) else { return nil }
+            let key = TrainingPlan.dayKey(date)
+            let onDay = sessions.filter { TrainingPlan.dayKey($0.date) == key }
+            let main = onDay.first { !$0.kind.isAddOn } ?? onDay.first
+            return PlanDay(date: date, main: main, extras: onDay.filter { $0.id != main?.id })
+        }
+    }
 }
 
 /// Racket sport (tennis, padel …) weekly or every other week; the plan is arranged around it.
