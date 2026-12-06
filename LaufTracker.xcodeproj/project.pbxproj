@@ -24,6 +24,7 @@
 		4C1C00000000000000000024 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000011 /* ShareViewController.swift */; };
 		4C1C00000000000000000025 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000010 /* SharedStore.swift */; };
 		4C1C00000000000000000026 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000002 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		4C1C00000000000000000043 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000042 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -72,6 +73,7 @@
 		4C1C00000000000000000013 /* ShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
 		4C1C00000000000000000014 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		4C1C00000000000000000015 /* LaufTracker.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LaufTracker.entitlements; sourceTree = "<group>"; };
+		4C1C00000000000000000042 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -106,6 +108,7 @@
 		4C1C00000000000000000028 /* LaufTracker */ = {
 			isa = PBXGroup;
 			children = (
+				4C1C00000000000000000042 /* Assets.xcassets */,
 				4C1C00000000000000000003 /* ExerciseLibrary.swift */,
 				4C1C00000000000000000004 /* ExercisesView.swift */,
 				4C1C00000000000000000005 /* HistoryView.swift */,
@@ -241,6 +244,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4C1C00000000000000000043 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -343,6 +347,7 @@
 		4C1C0000000000000000003E /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Config/LaufTracker.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -373,6 +378,7 @@
 		4C1C0000000000000000003F /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Config/LaufTracker.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;

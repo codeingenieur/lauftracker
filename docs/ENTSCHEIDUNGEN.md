@@ -38,6 +38,9 @@ Bei neuen Ideen zuerst hier schauen, ob etwas schon verworfen oder bewusst so en
 - Projektdatei im klassischen Format (objectVersion 56) und geteiltes Schema, damit `xcodebuild` ohne Xcode-GUI läuft.
 - Kostenlose Apple-ID: App läuft 7 Tage → `scripts/install-device.sh` erneut.
 
+- 6.12.2026 App-Icon: aus drei Entwürfen (Läufer orange · „21,1“ dunkel mit Laufbahn · GPS-Route blau) hat der
+  Nutzer **„21,1“** gewählt.
+
 ## Erkenntnisse aus dem Setup
 - Xcode 15.3 konnte nicht auf iOS 27 installieren und startete unter neuem macOS nicht mehr; der App Store zeigte
   das Xcode-Update erst nach dem macOS-Upgrade. Plattform-Download (iOS) beim ersten Start nötig.

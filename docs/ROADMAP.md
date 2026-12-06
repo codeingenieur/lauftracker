@@ -6,7 +6,7 @@
 - [ ] Mit dem Nutzer testen: Plan-Tab, Übungen-Tab, Teilen aus Instagram/YouTube, Erinnerungen
 - [x] Tennistag geklärt: Padel alle zwei Wochen montags ab 7.12. – als Standard eingebaut, 14-täglicher Rhythmus neu
 - [ ] Nach den Tests (5 km 31.1., 10 km 7.3.) Zielzeit gemeinsam anpassen
-- [ ] App-Icon (aktuell Standard-Icon)
+- [x] App-Icon „21,1“ (6.12.2026)
 
 ## Danach (vom Nutzer noch nicht entschieden – erst fragen)
 - Geführter Workout-Modus für Core-Tage: Übung für Übung mit Timer/Countdown und Ansage

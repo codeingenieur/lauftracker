@@ -44,12 +44,14 @@ LaufTracker/                 App-Target
   ExerciseLibrary.swift      eingebaute Übungen (versionierte Seeds) + ShareImporter
   Sketches.swift             Pose, SketchKind.suggest(for:), ExerciseSketchView (Canvas)
   SketchCatalog.swift        GENERIERT – nicht von Hand ändern
+  Assets.xcassets/AppIcon    App-Icon „21,1“ – erzeugt mit tools/icon/make_icon.swift
 Shared/SharedStore.swift     in App UND Erweiterung: Zwischenspeicher geteilter Übungen (App-Group-UserDefaults)
 ShareExtension/              Teilen-Erweiterung (SwiftUI-Formular, LinkPresentation für den Titel)
 Config/                      Info.plist (nur UIBackgroundModes), Entitlements (App Group)
 scripts/                     build-sim.sh, install-device.sh
 tools/sketches/              poses.py (Skizzen-Daten), render.py (Vorschau), generate_swift.py
 tools/plantest/              Plan ohne iPhone durchrechnen (run.sh)
+tools/icon/make_icon.swift   App-Icon zeichnen: swift tools/icon/make_icon.swift <ordner> number → icon-number.png nach AppIcon.png kopieren
 tools/gen_pbxproj.py         NOTFALL: Projektdatei + Schema neu erzeugen
 docs/                        TRAININGSWISSEN.md, ENTSCHEIDUNGEN.md, TRAININGSPLAN.md, ROADMAP.md, skizzen.png
 ```

@@ -33,6 +33,7 @@ fileref("ShareExtension", "Info.plist", "text.plist.xml")
 fileref("ShareExtension", "ShareExtension.entitlements", "text.plist.entitlements")
 fileref("Config", "Info.plist", "text.plist.xml")
 fileref("Config", "LaufTracker.entitlements", "text.plist.entitlements")
+fileref("LaufTracker", "Assets.xcassets", "folder.assetcatalog")
 
 buildfiles = {}
 def bf(ref, name, phase, settings=""):
@@ -44,6 +45,7 @@ app_src = [bf(fr[("LaufTracker", f)], f, "Sources") for f in app_files] + \
           [bf(fr[("Shared", f)], f, "Sources") for f in shared_files]
 ext_src = [bf(fr[("ShareExtension", f)], f, "Sources") for f in ext_files] + \
           [bf(fr[("Shared", f)], f, "Sources") for f in shared_files]
+app_res = [bf(fr[("LaufTracker", "Assets.xcassets")], "Assets.xcassets", "Resources")]
 embed = bf(EXT_PROD, "ShareExtension.appex", "Embed Foundation Extensions",
            "settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; ")
 
@@ -115,7 +117,7 @@ common_target = [("CODE_SIGN_STYLE", "Automatic"), ("CURRENT_PROJECT_VERSION", "
                  ("PRODUCT_NAME", '"$(TARGET_NAME)"'), ("SWIFT_EMIT_LOC_STRINGS", "YES"), ("SWIFT_VERSION", "5.0"),
                  ("TARGETED_DEVICE_FAMILY", "1")]
 app_target = common_target + [
-    ("CODE_SIGN_ENTITLEMENTS", "Config/LaufTracker.entitlements"), ("ENABLE_PREVIEWS", "YES"),
+    ("ASSETCATALOG_COMPILER_APPICON_NAME", "AppIcon"), ("CODE_SIGN_ENTITLEMENTS", "Config/LaufTracker.entitlements"), ("ENABLE_PREVIEWS", "YES"),
     ("INFOPLIST_FILE", "Config/Info.plist"),
     ("INFOPLIST_KEY_NSLocationWhenInUseUsageDescription", '"Zeichnet deine Laufstrecke auf."'),
     ("INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription", '"Zeichnet deine Laufstrecke auch bei gesperrtem Display auf."'),
@@ -164,7 +166,7 @@ out.append(f'''\t\t{MAIN} = {{
 \t\t\tsourceTree = "<group>";
 \t\t}};
 ''')
-out.append(group(G_APP, "LaufTracker", [fr[("LaufTracker", f)] for f in app_files]))
+out.append(group(G_APP, "LaufTracker", [fr[("LaufTracker", "Assets.xcassets")]] + [fr[("LaufTracker", f)] for f in app_files]))
 out.append(group(G_SHARED, "Shared", [fr[("Shared", f)] for f in shared_files]))
 out.append(group(G_EXT, "ShareExtension", [fr[("ShareExtension", f)] for f in ext_files + ["Info.plist", "ShareExtension.entitlements"]]))
 out.append(group(G_CFG, "Config", [fr[("Config", "Info.plist")], fr[("Config", "LaufTracker.entitlements")]]))
@@ -208,7 +210,7 @@ out.append(f'''\t\t{PROJ} /* Project object */ = {{
 \t\t}};
 ''')
 out.append("/* End PBXProject section */\n\n/* Begin PBXResourcesBuildPhase section */\n")
-out.append(phase(APP_RES, "PBXResourcesBuildPhase", "Resources", []))
+out.append(phase(APP_RES, "PBXResourcesBuildPhase", "Resources", app_res))
 out.append(phase(EXT_RES, "PBXResourcesBuildPhase", "Resources", []))
 out.append("/* End PBXResourcesBuildPhase section */\n\n/* Begin PBXSourcesBuildPhase section */\n")
 out.append(phase(APP_SRC, "PBXSourcesBuildPhase", "Sources", app_src))
