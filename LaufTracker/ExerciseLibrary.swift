@@ -9,10 +9,12 @@ enum ExerciseLibrary {
         let title: String
         let category: ExerciseCategory
         let dosage: String
-        let sketch: SketchKind
+        let sketch: SketchKind?
         let details: String
         var level: Int = 1
         var replaces: String = ""
+        /// Link to the original post (only for exercises picked from the user's Instagram folder).
+        var sourceURL: String = ""
     }
 
     private static let seeds: [Seed] = [
@@ -174,20 +176,92 @@ enum ExerciseLibrary {
         ),
     ]
 
+    /// Picked together with the user from their Instagram folder "Dehnenundso" (Dec 2026): each reel was
+    /// watched frame by frame and judged against docs/TRAINING_KNOWLEDGE.md. They count as the user's own
+    /// exercises (not built-in), so the plan prefers them and the user can edit or delete them freely.
+    private static let instagramPicks: [Seed] = [
+        Seed(
+            title: "Peterson Step-down", category: .stabi, dosage: "3 × 10 je Bein", sketch: .stepUp,
+            details:
+                "Seitlich auf eine Treppenstufe stellen, das freie Bein hängt vorne neben der Stufe. Das Standbein in 3 Sekunden beugen, bis die Ferse des freien Beins den Boden darunter antippt – das Knie darf dabei über die Zehen nach vorne wandern. Wieder hochdrücken. Kräftigt den vorderen Oberschenkel nah am Knie, gut gegen Läuferknie.",
+            sourceURL: "https://www.instagram.com/theresa.sz/reel/DeH-BVARqUX/"),
+        Seed(
+            title: "Ausfallschritt halten + Wadenheben", category: .stabi, dosage: "3 × 12 je Bein", sketch: .lunge,
+            details:
+                "Tiefer Ausfallschritt, das hintere Knie schwebt knapp über dem Boden. In dieser Position die Ferse des vorderen Fußes heben und langsam senken. Später die Hantel auf der Seite des vorderen Beins halten. Kräftigt Wade und Achillessehne in der Position, in der sie beim Laufen arbeiten.",
+            sourceURL: "https://www.instagram.com/theresa.sz/reel/DeH-BVARqUX/"),
+        Seed(
+            title: "Einbeiniger Wandsitz", category: .stabi, dosage: "3 × 20–30 s je Bein", sketch: .squat,
+            details:
+                "Rücken an die Wand, Knie etwa 90° gebeugt. Einen Fuß vom Boden lösen und halten. Das Becken bleibt waagerecht – achte auf die Gürtellinie, nicht aufs Knie. Trainiert die Ausdauer der seitlichen Hüfte: Knie knicken oft erst am Ende eines Laufs ein, wenn sie müde wird.",
+            sourceURL: "https://www.instagram.com/dreamchaserr.__/reel/DeJjeZ4o4yq/"),
+        Seed(
+            title: "Reverse Hyper am Bett", category: .core, dosage: "3 × 12", sketch: .superman,
+            details:
+                "Bäuchlings auf Bett oder Sofa, die Hüfte genau an der Kante, mit den Händen festhalten. Die gestreckten Beine bis zur Waagerechten heben, kurz halten, langsam absenken – nicht schwungvoll ins Hohlkreuz. Kräftigt unteren Rücken und Gesäß.",
+            sourceURL: "https://www.instagram.com/kentstrength/reel/DgP4pbzx17n/"),
+        Seed(
+            title: "Knie anziehen aus dem Stütz am Bett", category: .core, dosage: "3 × 8 je Bein",
+            sketch: .mountainClimber,
+            details:
+                "Hände am Boden, die Schienbeine liegen auf der Bettkante (Liegestützposition). Ein Knie langsam Richtung Brust ziehen, ohne dass das Becken durchhängt, und zurück. Leichter: Oberschenkel auf dem Bett, beide Unterschenkel anwinkeln. Kräftigt die Hüftbeuger aktiv – die Muskeln für den Kniehub beim Laufen.",
+            sourceURL: "https://www.instagram.com/coach.pouria_/reel/DeGnFcds491/"),
+        Seed(
+            title: "Deep-Core-Beinarbeit auf der Rolle", category: .core, dosage: "3 × 10 je Variante",
+            sketch: .deadBug,
+            details:
+                "Rückenlage auf der Faszienrolle wie im Video, Beine in Tischposition (Knie über der Hüfte). Abwechselnd die Fußspitzen zum Boden tippen (Toe Taps), die Beine scherenartig strecken (Scissors) und die Knie seitlich öffnen (Frog Taps). Langsam, beim Anstrengenden ausatmen, das Becken bleibt ruhig – Beine nur so weit senken, wie du das kontrollierst.",
+            sourceURL: "https://www.instagram.com/melanie.fitlife/reel/DeXHjtHIV3x/"),
+        Seed(
+            title: "Bein-Liegestütz", category: .stabi, dosage: "3 × 10 je Bein", sketch: .plank,
+            details:
+                "Liegestützposition auf den Händen, ein Bein in der Luft. Das Knie des Standbeins langsam Richtung Boden beugen (du stehst auf dem Fußballen) und wieder strecken. Kräftigt den vorderen Oberschenkel und stabilisiert das Knie – im Reel aus der Reha bei Knieproblemen.",
+            sourceURL: "https://www.instagram.com/physio.nikola/reel/DaBB214NV4g/"),
+        Seed(
+            title: "Hüft-Routine (4 Übungen)", category: .mobility, dosage: "2 Runden, je 30–45 s", sketch: nil,
+            details:
+                "1. 90/90-Wechsel: im Sitzen beide Knie 90° gebeugt, die Knie abwechselnd zur anderen Seite kippen.\n2. Tiefe Hocke: Hände vor dir am Boden, Gewicht langsam vor und zurück verlagern.\n3. Adduktoren-Schaukel: Vierfüßlerstand, ein Bein seitlich gestreckt, das Gesäß nach hinten schieben.\n4. Scheibenwischer: im Sitzen hinten abstützen, beide Knie gemeinsam von Seite zu Seite.\nErst mit Händen (Anfänger), dann ohne. 3 × pro Woche, nach 4 Wochen die tiefe Hocke vergleichen.",
+            sourceURL: "https://www.instagram.com/alexgloeckle/reel/Df9vA68REfm/"),
+        Seed(
+            title: "Haltungs-Routine (6 Übungen)", category: .mobility, dosage: "ca. 5 min", sketch: nil,
+            details:
+                "1. Rücklings-Tischstellung: aus dem Sitz die Hüfte hochdrücken – 20 ×.\n2. Breite Vorbeuge, Hände hinter dem Kopf oder verschränkt – 60 s.\n3. Krabben-Hüftheben: aus der Hocke, Hände hinter dir, Hüfte nach vorne oben – 30 ×.\n4. 90/90-Sitz, Arme über den Kopf, Becken aufrichten – 20 ×.\n5. Kniestand, Hand am Hinterkopf, Ellbogen auf- und zudrehen (Brustwirbelsäule) – 20 ×.\n6. Kindhaltung, Arme zur Seite, Schulterblätter zusammenziehen – 40 ×.\nDieselbe Routine war gleich dreimal in deinem Ordner (markus.moves, florian.diesch, coachgreen.de).",
+            sourceURL: "https://www.instagram.com/florian.diesch/reel/DdzVrO2oRMT/"),
+        Seed(
+            title: "Kobra mit Füßen an der Wand", category: .dehnen, dosage: "2 min", sketch: .hipFlexorStretch,
+            details:
+                "Bauchlage, die Füße zur Wand, die Unterschenkel an der Wand hochgestellt (Knie gebeugt). Mit den Händen den Oberkörper hochdrücken. Dehnt Hüftbeuger und vorderen Oberschenkel gleichzeitig – gut nach langem Sitzen. Drückt es im unteren Rücken, weniger hoch gehen.",
+            sourceURL: "https://www.instagram.com/sophie__physio/reel/DgVt8NmN9bg/"),
+        Seed(
+            title: "Seitdehnung am Türrahmen", category: .dehnen, dosage: "30 s je Seite", sketch: nil,
+            details:
+                "In den Türrahmen stellen, mit einer Hand hoch am Rahmen festhalten und die Hüfte zur Seite schieben, bis es seitlich im Rücken zieht. Variante: Hand auf Hüfthöhe, Oberkörper nach vorne beugen. Lockert den seitlichen und unteren Rücken.",
+            sourceURL: "https://www.instagram.com/jamesmoorewellness/reel/DfQLGyXimNB/"),
+        Seed(
+            title: "Kurzhantel-Überzug", category: .mobility, dosage: "3 × 10", sketch: nil,
+            details:
+                "Mit dem oberen Rücken quer auf Sofa oder Bank, Füße am Boden, Gesäß anspannen. Die Hantel mit beiden Händen über der Brust halten, Ellbogen leicht gebeugt und fest. Langsam hinter den Kopf absenken, bis es in Brust und seitlichem Rücken zieht, und zurück. Öffnet den Brustkorb gegen den Rundrücken vom Sitzen. Mit leichtem Gewicht anfangen.",
+            sourceURL: "https://www.instagram.com/maxim_mihalcea/reel/DfJ14AQtYNC/"),
+    ]
+
     @MainActor
     static func seedIfNeeded(_ context: ModelContext) {
         insert(seeds, key: "exerciseSeedV1", firstIndex: 0, into: context)
         insert(seedsV2, key: "exerciseSeedV2", firstIndex: 100, into: context)
+        insert(instagramPicks, key: "exerciseImportInstagramV1", firstIndex: 1000, asOwn: true, into: context)
     }
 
     @MainActor
-    private static func insert(_ list: [Seed], key: String, firstIndex: Int, into context: ModelContext) {
+    private static func insert(
+        _ list: [Seed], key: String, firstIndex: Int, asOwn: Bool = false, into context: ModelContext
+    ) {
         guard !UserDefaults.standard.bool(forKey: key) else { return }
         for (offset, seed) in list.enumerated() {
             context.insert(
                 Exercise(
                     title: seed.title, category: seed.category, dosage: seed.dosage,
-                    details: seed.details, sketch: seed.sketch, isBuiltIn: true,
+                    details: seed.details, sketch: seed.sketch, sourceURL: seed.sourceURL,
+                    isBuiltIn: !asOwn, isNew: asOwn,
                     sortIndex: firstIndex + offset, level: seed.level,
                     replacesTitle: seed.replaces))
         }

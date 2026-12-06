@@ -55,7 +55,9 @@ plan changes and answers to training questions – so the coaching stays consist
   - trunk (stable pelvis),
   - glutes/legs (propulsion),
   - front of the shin (against shin pain).
-- **Bodyweight + foam roller only** (no weights available). Progress via:
+- **Bodyweight, one dumbbell and a foam roller** (the dumbbell came up on Dec 6; before that we assumed no
+  weights). The dumbbell is an option for progression (lunge hold + calf raise, single-leg deadlift, pullover),
+  not a must. Progress via:
   single-leg instead of two legs · slower tempo (3 s lowering, 1 s pause) · longer holds
   (+10 s every 2 weeks) · larger range of motion (stair step, elevated foot).
 - Good exercises without equipment: Bulgarian split squat (sofa), single-leg deadlift, step-ups (stairs/chair),

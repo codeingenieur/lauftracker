@@ -83,17 +83,15 @@ enum ExerciseExtractor {
 
     // MARK: Rules of the user's setup
 
-    /// The user has no weights and doesn't want jumps (see docs/TRAINING_KNOWLEDGE.md).
+    /// The user has one dumbbell but no other weights or machines, and doesn't want jumps
+    /// (see docs/TRAINING_KNOWLEDGE.md).
     static func conflict(in text: String) -> String? {
-        var lowered = text.lowercased()
-        for bodyweight in ["körpergewicht", "eigengewicht", "bodyweight", "body weight"] {
-            lowered = lowered.replacingOccurrences(of: bodyweight, with: "")
-        }
+        let lowered = text.lowercased()
         let equipment = [
-            "hantel", "dumbbell", "kettlebell", "barbell", "gewicht", "weight", "maschine", "machine",
+            "langhantel", "kettlebell", "barbell", "maschine", "machine", "kabelzug", "cable",
             "widerstandsband", "miniband", "mini band", "resistance band", "theraband", "loop band",
         ]
-        if equipment.contains(where: { lowered.contains($0) }) { return "Braucht Gewichte oder Geräte" }
+        if equipment.contains(where: { lowered.contains($0) }) { return "Braucht Geräte, die du nicht hast" }
         let jumps = ["jump", "sprung", "spring", "hüpf", "burpee", "skipping", "hops", "seilspring"]
         if jumps.contains(where: { lowered.contains($0) }) { return "Enthält Sprünge" }
         return nil
@@ -204,7 +202,7 @@ enum ExerciseExtractor {
 
         @Guide(
             description:
-                "true if the exercise needs dumbbells, kettlebells, a barbell, a machine, a resistance band "
+                "true if the exercise needs kettlebells, a barbell, a machine, a resistance band, more than one dumbbell "
                 + "or a jump rope, or if it involves jumping")
         var needsEquipmentOrJumps: Bool
     }

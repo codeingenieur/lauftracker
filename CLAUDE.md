@@ -38,8 +38,8 @@ that imports exercises from Instagram/YouTube – including individual exercises
   biweekly padel on Mondays.
 - Wished for 1:30 h – discussed that this is unrealistic for a first half marathon. Plan target **1:55 h**
   (race pace 5:27 /km), changeable in the app. 1:30 h is a goal for 2028.
-- **No weights and no access to any.** Only bodyweight, sofa/chair, stairs, wall and a **foam roller**.
-  Never suggest dumbbell or kettlebell exercises.
+- **Equipment: one dumbbell** (since Dec 6, 2026; weight not known yet), plus bodyweight, sofa/chair/bed, stairs,
+  wall and a **foam roller**. No kettlebells, barbells, machines or bands – don't suggest those.
 - **No jump rope and no jumping exercises** – explicitly rejected.
 - Coaching line: tendons adapt more slowly than muscles → progress carefully; strength training is the effective
   injury prevention, stretching/rolling is mostly for well-being – communicate that honestly.

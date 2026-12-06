@@ -33,7 +33,12 @@ Before acting on a new idea, check here whether it was already rejected or delib
   are only linked, never copied (rights, and technically not possible).
 - **"You plan for me":** Claude created the 17-week plan; the user only adjusts racket sport day, reminders and
   target time.
-- **Equipment:** no weights (no access), only bodyweight and a foam roller.
+- **Equipment:** bodyweight and a foam roller; **one dumbbell** (mentioned Dec 6 – earlier we assumed no weights).
+- **Instagram folder "Dehnenundso" (Dec 6):** the user wanted all saved reels judged. Done with Playwright in a
+  private Chromium profile (the user logged in by hand; profile deleted afterwards): caption + 8 frames per reel,
+  judged against TRAINING_KNOWLEDGE. 12 exercises were imported as the user's own exercises with the reel link
+  (`ExerciseLibrary.instagramPicks`, key `exerciseImportInstagramV1`). Rejected: handstand challenge, a life-habits
+  carousel, two relaxation positions, a lymph routine with hops; duplicates of existing exercises skipped.
 - **No jump rope, no jumping exercises.**
 - **Tennis → padel (Dec 6):** now plays padel only every other Monday, starting Dec 7. The plan supports a sport
   name and a biweekly rhythm; in padel weeks the intervals move to Thursday.

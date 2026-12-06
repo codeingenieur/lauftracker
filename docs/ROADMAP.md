@@ -11,6 +11,7 @@
 - [x] Repo in English, swift-format, SwiftLint and PEP 8 (2026-12-06)
 - [x] Read individual exercises from screenshots: OCR + Apple Intelligence, review sheet (2026-12-06)
 - [ ] Test with the user: share a real Instagram/YouTube screenshot, check the results
+- [x] Instagram folder "Dehnenundso" reviewed, 12 exercises imported (2026-12-06)
 
 ## Later (not decided by the user yet – ask first)
 - Start runs directly on the watch, or write app runs to Apple Health
