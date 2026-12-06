@@ -4,6 +4,8 @@
 - [x] Erster Xcode-Build von Plan/Übungen/Teilen-Erweiterung – grün ohne Fehler (6.12.2026)
 - [x] Auf dem iPhone installiert, App Group mit kostenlosem Team ok
 - [ ] Mit dem Nutzer testen: Plan-Tab, Übungen-Tab, Teilen aus Instagram/YouTube, Erinnerungen
+- [ ] Tennistag vom Nutzer erfragen (Standard Mittwoch)
+- [ ] Nach den Tests (5 km 31.1., 10 km 7.3.) Zielzeit gemeinsam anpassen
 - [ ] App-Icon (aktuell Standard-Icon)
 
 ## Danach (vom Nutzer noch nicht entschieden – erst fragen)

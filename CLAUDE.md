@@ -13,6 +13,12 @@ Instagram/YouTube übernommen werden. Nur für den eigenen Gebrauch, kein App St
 - **App Group funktioniert mit dem kostenlosen persönlichen Team** (Team-ID `M39X6NMC36`, in der Projektdatei eingetragen).
 - Noch offen: mit dem Nutzer Plan-Tab, Übungen-Tab und Teilen aus Instagram/YouTube durchtesten.
 
+## Weitere Doku – bei Bedarf lesen
+- `docs/TRAININGSWISSEN.md` – fachliche Linie aus der Beratung (Zielzeit, Laufregeln, Intervalle, Kraft ohne Gewichte).
+  **Bei Trainingsfragen und neuen Übungen/Plan-Texten daran halten.**
+- `docs/ENTSCHEIDUNGEN.md` – Chronik, was der Nutzer gewählt/abgelehnt hat und warum, Setup-Erkenntnisse.
+- `docs/TRAININGSPLAN.md` – Aufbau des 17-Wochen-Plans. `docs/ROADMAP.md` – offene Ideen.
+
 ## Nutzer & Trainingskontext (für fachliche Entscheidungen)
 - Laufeinsteiger, spielt 1× pro Woche Tennis (Tag in der App einstellbar, Standard Mittwoch).
 - Wunschzeit war 1:30 h – mit ihm besprochen, dass das im ersten Halbmarathon unrealistisch ist.
@@ -44,7 +50,7 @@ scripts/                     build-sim.sh, install-device.sh
 tools/sketches/              poses.py (Skizzen-Daten), render.py (Vorschau), generate_swift.py
 tools/plantest/              Plan ohne iPhone durchrechnen (run.sh)
 tools/gen_pbxproj.py         NOTFALL: Projektdatei + Schema neu erzeugen
-docs/                        TRAININGSPLAN.md, ROADMAP.md, skizzen.png
+docs/                        TRAININGSWISSEN.md, ENTSCHEIDUNGEN.md, TRAININGSPLAN.md, ROADMAP.md, skizzen.png
 ```
 
 ## Bauen & Installieren
