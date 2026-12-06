@@ -18,6 +18,7 @@ struct PlanView: View {
     @Environment(\.modelContext) private var context
     @Query private var dones: [SessionDone]
     @Query(sort: \Run.date) private var runs: [Run]
+    @Environment(HealthStore.self) private var health
     @AppStorage(RacketSport.Key.weekday) private var tennisWeekday = RacketSport.standard.weekday ?? -1
     @AppStorage(RacketSport.Key.everyOtherWeek) private var everyOtherWeek = RacketSport.standard.everyOtherWeek
     @AppStorage(RacketSport.Key.parity) private var weekParity = RacketSport.standard.parity
@@ -107,7 +108,16 @@ struct PlanView: View {
 
     private func isDone(_ session: PlanSession, _ doneKeys: Set<String>, _ runDays: Set<String>) -> Bool {
         if doneKeys.contains(session.id) { return true }
-        return session.kind.isRun && runDays.contains(TrainingPlan.dayKey(session.date))
+        let day = TrainingPlan.dayKey(session.date)
+        if session.kind.isRun && runDays.contains(day) { return true }
+        // Watch-Trainings aus Apple Health haken automatisch ab
+        let watch = health.doneDayKeys
+        switch session.kind {
+        case let k where k.isRun: return watch.contains("\(day)-run")
+        case .tennis: return watch.contains("\(day)-racket") || watch.contains("\(day)-other")
+        case .core: return watch.contains("\(day)-strength")
+        default: return false
+        }
     }
 
     private func toggle(_ session: PlanSession) {

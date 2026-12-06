@@ -7,6 +7,8 @@
 - [x] Tennistag geklärt: Padel alle zwei Wochen montags ab 7.12. – als Standard eingebaut, 14-täglicher Rhythmus neu
 - [ ] Nach den Tests (5 km 31.1., 10 km 7.3.) Zielzeit gemeinsam anpassen
 - [x] App-Icon „21,1“ (6.12.2026)
+- [x] Apple-Watch-Daten über HealthKit (6.12.2026) – nach dem ersten Padel mit dem Nutzer prüfen
+- [ ] Idee: Läufe direkt auf der Watch starten / App-Läufe nach Health schreiben
 
 ## Danach (vom Nutzer noch nicht entschieden – erst fragen)
 - Geführter Workout-Modus für Core-Tage: Übung für Übung mit Timer/Countdown und Ansage

@@ -35,7 +35,9 @@ Instagram/YouTube übernommen werden. Nur für den eigenen Gebrauch, kein App St
 LaufTracker/                 App-Target
   LaufTrackerApp.swift       App + TabView (Plan · Laufen · Übungen · Verlauf · Statistik), Seed/Import beim Start
   RunTracker.swift           GPS (CLLocationUpdate.liveUpdates + CLBackgroundActivitySession), Pace, Splits, Ansage
-  RecordView / HistoryView / StatsView
+  RecordView / HistoryView / StatsView   Verlauf mischt App-Läufe + Watch-Trainings; Statistik mit Fitness/Belastung
+  Health.swift               HealthStore (liest nur): Watch-Trainings, Puls, Ruhepuls, HRV, VO₂max; Zonen/TRIMP, VDOT
+  HealthViews.swift          Watch-Training-Zeile/Detail, Pulszonen, Statistik-Abschnitte Fitness + Wochenbelastung
   Models.swift               SwiftData: Run, Exercise, SessionDone; ExerciseCategory; Fmt (Formatierung)
   TrainingPlan.swift         Plan als reine Funktion (kein Speicher), Tennis-Logik, Übungsauswahl pro Einheit
   PlanView.swift             Plan-Tab, Einheit-Detail, Einstellungen (Tennistag, Erinnerung)
@@ -89,4 +91,7 @@ scripts/install-device.sh     # Bauen + aufs angeschlossene iPhone + starten (Te
 - Instagram liefert beim Teilen meist nur den Link, keine Beschreibung; der Titel kommt per LinkPresentation.
 - Originalvideos werden nur verlinkt, nie kopiert oder eingebettet.
 - iOS erlaubt max. 64 geplante Mitteilungen → Reminders plant 30 Tage und füllt beim Öffnen nach.
+- **HealthKit mit kostenlosem Team:** funktioniert (6.12.2026), nur Lesen. Health-Daten werden nicht in SwiftData
+  gespeichert, sondern bei jedem Öffnen neu gelesen. Padel gibt es in HealthKit nicht als Art → Watch-Training als
+  Tennis/Pickleball (Schlägersport) oder „Andere“ am Padel-Tag hakt die Plan-Einheit ab.
 - Standort: „Beim Verwenden“ + `CLBackgroundActivitySession` reicht für Aufzeichnung bei gesperrtem Display.

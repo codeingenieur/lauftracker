@@ -5,23 +5,55 @@ import MapKit
 struct HistoryView: View {
     @Query(sort: \Run.date, order: .reverse) private var runs: [Run]
     @Environment(\.modelContext) private var context
+    @Environment(HealthStore.self) private var health
+
+    private enum Entry: Identifiable {
+        case run(Run), workout(HealthWorkout)
+        var date: Date {
+            switch self { case .run(let r): return r.date; case .workout(let w): return w.start }
+        }
+        var id: AnyHashable {
+            switch self {
+            case .run(let r): return r.persistentModelID
+            case .workout(let w): return w.id
+            }
+        }
+    }
+
+    /// App-Läufe und Watch-Trainings zusammen; Watch-Läufe, die zeitgleich in der App aufgezeichnet wurden, nur einmal.
+    private var entries: [Entry] {
+        let watch = health.workoutsExcludingOverlaps(with: runs.map(\.interval))
+        return (runs.map(Entry.run) + watch.map(Entry.workout)).sorted { $0.date > $1.date }
+    }
 
     var body: some View {
         NavigationStack {
             List {
-                ForEach(runs) { run in
-                    NavigationLink {
-                        RunDetailView(run: run)
-                    } label: {
-                        RunRow(run: run)
+                ForEach(entries) { entry in
+                    switch entry {
+                    case .run(let run):
+                        NavigationLink {
+                            RunDetailView(run: run)
+                        } label: {
+                            RunRow(run: run)
+                        }
+                        .swipeActions {
+                            Button(role: .destructive) { context.delete(run) } label: {
+                                Label("Löschen", systemImage: "trash")
+                            }
+                        }
+                    case .workout(let w):
+                        NavigationLink {
+                            WorkoutDetailView(workout: w)
+                        } label: {
+                            WorkoutRow(workout: w)
+                        }
                     }
                 }
-                .onDelete { offsets in
-                    for i in offsets { context.delete(runs[i]) }
-                }
             }
+            .refreshable { await health.refresh(runs: runs.map(\.interval)) }
             .overlay {
-                if runs.isEmpty {
+                if entries.isEmpty {
                     ContentUnavailableView("Noch keine Läufe",
                                            systemImage: "figure.run",
                                            description: Text("Starte deinen ersten Lauf im Tab „Laufen“."))
@@ -83,6 +115,8 @@ struct RunDetailView: View {
                 LabeledContent("Zeit", value: Fmt.duration(run.duration))
                 LabeledContent("Ø Pace", value: "\(Fmt.pace(run.pace)) /km")
             }
+
+            RunHeartRateSections(run: run)
 
             if !run.splits.isEmpty {
                 Section("Kilometer") {

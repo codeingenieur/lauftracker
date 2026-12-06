@@ -41,6 +41,12 @@ Bei neuen Ideen zuerst hier schauen, ob etwas schon verworfen oder bewusst so en
 - 6.12.2026 App-Icon: aus drei Entwürfen (Läufer orange · „21,1“ dunkel mit Laufbahn · GPS-Route blau) hat der
   Nutzer **„21,1“** gewählt.
 
+- 6.12.2026 Apple Watch: Nutzer will Watch-Daten (erstes Padel 7.12., 2 h) in der App. Umgesetzt über HealthKit
+  (nur Lesen, keine eigene Watch-App): Watch-Trainings im Verlauf, Plan-Häkchen automatisch, Wochenbelastung
+  (Edwards-TRIMP, akut/chronisch-Verhältnis mit Sehnen-Hinweis), Fitness = VO₂max + HM-Prognose (VDOT), Ruhepuls, HRV.
+  Ehrlich kommuniziert: Padel liefert Belastung, aber keine Fitness-Schätzung; VO₂max kommt von Läufen/Gehen draußen.
+  Maximalpuls: höchster Trainingspuls, mindestens 186 (Tanaka, 31 J.), in der Statistik änderbar.
+
 ## Erkenntnisse aus dem Setup
 - Xcode 15.3 konnte nicht auf iOS 27 installieren und startete unter neuem macOS nicht mehr; der App Store zeigte
   das Xcode-Update erst nach dem macOS-Upgrade. Plattform-Download (iOS) beim ersten Start nötig.

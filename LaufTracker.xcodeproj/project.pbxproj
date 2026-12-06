@@ -25,6 +25,8 @@
 		4C1C00000000000000000025 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000010 /* SharedStore.swift */; };
 		4C1C00000000000000000026 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000002 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		4C1C00000000000000000043 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000042 /* Assets.xcassets */; };
+		4C1C00000000000000000046 /* Health.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000044 /* Health.swift */; };
+		4C1C00000000000000000047 /* HealthViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000045 /* HealthViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -74,6 +76,8 @@
 		4C1C00000000000000000014 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		4C1C00000000000000000015 /* LaufTracker.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LaufTracker.entitlements; sourceTree = "<group>"; };
 		4C1C00000000000000000042 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4C1C00000000000000000044 /* Health.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Health.swift; sourceTree = "<group>"; };
+		4C1C00000000000000000045 /* HealthViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -111,6 +115,8 @@
 				4C1C00000000000000000042 /* Assets.xcassets */,
 				4C1C00000000000000000003 /* ExerciseLibrary.swift */,
 				4C1C00000000000000000004 /* ExercisesView.swift */,
+				4C1C00000000000000000044 /* Health.swift */,
+				4C1C00000000000000000045 /* HealthViews.swift */,
 				4C1C00000000000000000005 /* HistoryView.swift */,
 				4C1C00000000000000000006 /* LaufTrackerApp.swift */,
 				4C1C00000000000000000007 /* Models.swift */,
@@ -264,6 +270,8 @@
 			files = (
 				4C1C00000000000000000016 /* ExerciseLibrary.swift in Sources */,
 				4C1C00000000000000000017 /* ExercisesView.swift in Sources */,
+				4C1C00000000000000000046 /* Health.swift in Sources */,
+				4C1C00000000000000000047 /* HealthViews.swift in Sources */,
 				4C1C00000000000000000018 /* HistoryView.swift in Sources */,
 				4C1C00000000000000000019 /* LaufTrackerApp.swift in Sources */,
 				4C1C0000000000000000001A /* Models.swift in Sources */,
@@ -356,6 +364,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LaufTracker;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Liest deine Apple-Watch-Trainings, Puls und Cardiofitness, um Belastung und Fitness anzuzeigen.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Zeichnet deine Laufstrecke auch bei gesperrtem Display auf.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Zeichnet deine Laufstrecke auf.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -387,6 +396,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LaufTracker;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Liest deine Apple-Watch-Trainings, Puls und Cardiofitness, um Belastung und Fitness anzuzeigen.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Zeichnet deine Laufstrecke auch bei gesperrtem Display auf.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Zeichnet deine Laufstrecke auf.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

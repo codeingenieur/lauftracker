@@ -120,6 +120,7 @@ app_target = common_target + [
     ("ASSETCATALOG_COMPILER_APPICON_NAME", "AppIcon"), ("CODE_SIGN_ENTITLEMENTS", "Config/LaufTracker.entitlements"), ("ENABLE_PREVIEWS", "YES"),
     ("INFOPLIST_FILE", "Config/Info.plist"),
     ("INFOPLIST_KEY_NSLocationWhenInUseUsageDescription", '"Zeichnet deine Laufstrecke auf."'),
+    ("INFOPLIST_KEY_NSHealthShareUsageDescription", '"Liest deine Apple-Watch-Trainings, Puls und Cardiofitness, um Belastung und Fitness anzuzeigen."'),
     ("INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription", '"Zeichnet deine Laufstrecke auch bei gesperrtem Display auf."'),
     ("INFOPLIST_KEY_UIApplicationSceneManifest_Generation", "YES"),
     ("INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents", "YES"),

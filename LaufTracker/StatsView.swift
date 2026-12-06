@@ -23,6 +23,8 @@ struct StatsView: View {
                     LabeledContent("Ziel-Pace", value: "\(Fmt.pace(targetSeconds / 21.0975)) /km")
                 }
 
+                HealthSections(runs: runs)
+
                 Section("Wochenkilometer") {
                     Chart(weeks, id: \.start) { w in
                         BarMark(x: .value("Woche", w.start, unit: .weekOfYear),
