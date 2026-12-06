@@ -39,6 +39,10 @@ Before acting on a new idea, check here whether it was already rejected or delib
   (Tanaka formula, age 31), adjustable in the stats tab.
 - **Repo language (Dec 6):** everything in the repo is English (commits, comments, docs); chat and app UI stay
   German. Swift formatted with swift-format, Python tools follow PEP 8/257.
+- **SwiftLint (Dec 6):** added at the user's request on top of swift-format, as a development tool only
+  (Homebrew, `scripts/lint.sh`), not as an Xcode build phase – the app keeps zero external dependencies.
+  Configured to agree with swift-format (120 columns, trailing commas); lines that are only a German UI string
+  are exempt from the length limit. One-letter names were replaced by descriptive ones.
 
 ## Technical decisions
 - iOS 17 minimum, SwiftUI + SwiftData, no external dependencies, Swift 5 language mode.

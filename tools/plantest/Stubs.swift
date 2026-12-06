@@ -11,12 +11,15 @@ final class Exercise {
     var createdAt = Date()
     var level: Int
     var replacesTitle: String
-    init(_ t: String, _ c: ExerciseCategory, _ b: Bool = true, _ s: Int = 0, _ l: Int = 1, _ r: String = "") {
-        title = t
-        category = c
-        isBuiltIn = b
-        sortIndex = s
-        level = l
-        replacesTitle = r
+    init(
+        _ title: String, _ category: ExerciseCategory, _ isBuiltIn: Bool = true, _ sortIndex: Int = 0,
+        _ level: Int = 1, _ replacesTitle: String = ""
+    ) {
+        self.title = title
+        self.category = category
+        self.isBuiltIn = isBuiltIn
+        self.sortIndex = sortIndex
+        self.level = level
+        self.replacesTitle = replacesTitle
     }
 }

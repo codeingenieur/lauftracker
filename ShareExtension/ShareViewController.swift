@@ -116,12 +116,14 @@ final class ShareModel: ObservableObject {
     }
 
     private static func guessCategory(from text: String) -> String {
-        let t = text.lowercased()
-        if ["faszie", "foam", "roller", "rolle", "ausroll"].contains(where: { t.contains($0) }) { return "faszien" }
-        if ["dehn", "stretch"].contains(where: { t.contains($0) }) { return "dehnen" }
-        if ["mobil", "yoga", "flexib"].contains(where: { t.contains($0) }) { return "mobility" }
+        let lowered = text.lowercased()
+        if ["faszie", "foam", "roller", "rolle", "ausroll"].contains(where: { lowered.contains($0) }) {
+            return "faszien"
+        }
+        if ["dehn", "stretch"].contains(where: { lowered.contains($0) }) { return "dehnen" }
+        if ["mobil", "yoga", "flexib"].contains(where: { lowered.contains($0) }) { return "mobility" }
         if ["balance", "stabi", "einbein", "single leg", "squat", "lunge", "knie", "fuß", "hüfte", "hip"].contains(
-            where: { t.contains($0) })
+            where: { lowered.contains($0) })
         {
             return "stabi"
         }

@@ -126,12 +126,12 @@ final class RunTracker {
 
         updateElapsed()
         if let last = lastLocation {
-            let d = loc.distance(from: last)
+            let step = loc.distance(from: last)
             let dt = loc.timestamp.timeIntervalSince(last.timestamp)
             guard dt > 0 else { return }
-            if d / dt > 10 { return }  // > 36 km/h: GPS jump
-            if d < 3 { return }  // noise while standing
-            distance += d
+            if step / dt > 10 { return }  // > 36 km/h: GPS jump
+            if step < 3 { return }  // noise while standing
+            distance += step
         }
         lastLocation = loc
         points.append(

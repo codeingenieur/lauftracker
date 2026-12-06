@@ -64,17 +64,17 @@ struct WorkoutDetailView: View {
         List {
             Section("Übersicht") {
                 LabeledContent("Dauer", value: Fmt.duration(workout.duration))
-                if let d = workout.distance {
-                    LabeledContent("Distanz", value: "\(Fmt.km(d)) km")
-                    if workout.group == .run, d > 500 {
-                        LabeledContent("Ø Pace", value: "\(Fmt.pace(workout.duration / (d / 1000))) /km")
+                if let distance = workout.distance {
+                    LabeledContent("Distanz", value: "\(Fmt.km(distance)) km")
+                    if workout.group == .run, distance > 500 {
+                        LabeledContent("Ø Pace", value: "\(Fmt.pace(workout.duration / (distance / 1000))) /km")
                     }
                 }
-                if let e = workout.energy {
-                    LabeledContent("Aktivkalorien", value: "\(Int(e.rounded())) kcal")
+                if let energy = workout.energy {
+                    LabeledContent("Aktivkalorien", value: "\(Int(energy.rounded())) kcal")
                 }
-                if let a = workout.avgHR { LabeledContent("Ø Puls", value: "\(Int(a.rounded())) /min") }
-                if let m = workout.maxHR { LabeledContent("Max. Puls", value: "\(Int(m.rounded())) /min") }
+                if let avg = workout.avgHR { LabeledContent("Ø Puls", value: "\(Int(avg.rounded())) /min") }
+                if let max = workout.maxHR { LabeledContent("Max. Puls", value: "\(Int(max.rounded())) /min") }
                 LabeledContent("Quelle", value: workout.source)
             }
             if points.count > 5 {
@@ -198,19 +198,19 @@ struct HealthSections: View {
                 LabeledContent("Cardiofitness (VO₂max)") {
                     HStack(spacing: 6) {
                         Text(vo2.value.formatted(.number.precision(.fractionLength(1))))
-                        if let d = change(health.vo2Max, days: 42) {
-                            trend(d, higherIsBetter: true, digits: 1)
+                        if let delta = change(health.vo2Max, days: 42) {
+                            trend(delta, higherIsBetter: true, digits: 1)
                         }
                     }
                 }
-                if let t = VDOT.raceTime(vo2: vo2.value, meters: 21097.5) {
-                    LabeledContent("Halbmarathon laut VO₂max", value: Fmt.duration(t))
+                if let raceTime = VDOT.raceTime(vo2: vo2.value, meters: 21097.5) {
+                    LabeledContent("Halbmarathon laut VO₂max", value: Fmt.duration(raceTime))
                 }
                 if health.vo2Max.count >= 2 {
-                    Chart(health.vo2Max) { v in
-                        LineMark(x: .value("Datum", v.date), y: .value("VO₂max", v.value))
+                    Chart(health.vo2Max) { sample in
+                        LineMark(x: .value("Datum", sample.date), y: .value("VO₂max", sample.value))
                             .foregroundStyle(.orange)
-                        PointMark(x: .value("Datum", v.date), y: .value("VO₂max", v.value))
+                        PointMark(x: .value("Datum", sample.date), y: .value("VO₂max", sample.value))
                             .foregroundStyle(.orange).symbolSize(20)
                     }
                     .chartYScale(domain: .automatic(includesZero: false))
@@ -220,22 +220,22 @@ struct HealthSections: View {
             } else {
                 LabeledContent("Cardiofitness (VO₂max)", value: "noch keine Werte")
             }
-            if let r = average(health.restingHR, lastDays: 7) {
+            if let resting = average(health.restingHR, lastDays: 7) {
                 LabeledContent("Ruhepuls (7 Tage)") {
                     HStack(spacing: 6) {
-                        Text("\(Int(r.rounded())) /min")
+                        Text("\(Int(resting.rounded())) /min")
                         if let before = average(health.restingHR, lastDays: 7, endingDaysAgo: 28) {
-                            trend(r - before, higherIsBetter: false, digits: 0)
+                            trend(resting - before, higherIsBetter: false, digits: 0)
                         }
                     }
                 }
             }
-            if let h = average(health.hrv, lastDays: 7) {
+            if let hrv = average(health.hrv, lastDays: 7) {
                 LabeledContent("Herzfrequenzvariabilität (7 Tage)") {
                     HStack(spacing: 6) {
-                        Text("\(Int(h.rounded())) ms")
+                        Text("\(Int(hrv.rounded())) ms")
                         if let before = average(health.hrv, lastDays: 7, endingDaysAgo: 28) {
-                            trend(h - before, higherIsBetter: true, digits: 0)
+                            trend(hrv - before, higherIsBetter: true, digits: 0)
                         }
                     }
                 }
@@ -262,9 +262,9 @@ struct HealthSections: View {
         let entries = loadEntries(hrMax: hrMax)
         let weeks = weekLoads(entries)
         Section {
-            Chart(weeks) { w in
-                BarMark(x: .value("Woche", w.start, unit: .weekOfYear), y: .value("Belastung", w.load))
-                    .foregroundStyle(by: .value("Art", w.group.title))
+            Chart(weeks) { week in
+                BarMark(x: .value("Woche", week.start, unit: .weekOfYear), y: .value("Belastung", week.load))
+                    .foregroundStyle(by: .value("Art", week.group.title))
             }
             .chartForegroundStyleScale(
                 domain: WorkoutGroup.allCases.map(\.title),
@@ -273,11 +273,11 @@ struct HealthSections: View {
             .frame(height: 180)
             .padding(.vertical, 8)
 
-            if let (ratio, text, color) = rampAssessment(entries) {
+            if let ramp = rampAssessment(entries) {
                 LabeledContent("Letzte 7 Tage vs. 4-Wochen-Schnitt") {
-                    Text(ratio.formatted(.percent.precision(.fractionLength(0)))).foregroundStyle(color)
+                    Text(ramp.ratio.formatted(.percent.precision(.fractionLength(0)))).foregroundStyle(ramp.color)
                 }
-                Text(text).font(.subheadline).foregroundStyle(color)
+                Text(ramp.advice).font(.subheadline).foregroundStyle(ramp.color)
             }
 
             Stepper(value: Binding(get: { Int(hrMax) }, set: { maxHROverride = $0 }), in: 160...215) {
@@ -296,24 +296,24 @@ struct HealthSections: View {
     }
 
     private func loadEntries(hrMax: Double) -> [LoadEntry] {
-        _ = health.revision
         let runIntervals = runs.map(\.interval)
         var entries: [LoadEntry] = runs.map { run in
-            let s = health.summary(for: run.interval, hrMax: hrMax)
-            return s.isUsable
-                ? LoadEntry(date: run.date, group: .run, load: s.load, estimated: false)
+            let summary = health.summary(for: run.interval, hrMax: hrMax)
+            return summary.isUsable
+                ? LoadEntry(date: run.date, group: .run, load: summary.load, estimated: false)
                 : LoadEntry(
                     date: run.date, group: .run,
                     load: LoadEntry.estimate(minutes: run.duration / 60, group: .run), estimated: true)
         }
-        for w in health.workoutsExcludingOverlaps(with: runIntervals) {
-            let s = health.summary(for: w.interval, hrMax: hrMax)
+        for workout in health.workoutsExcludingOverlaps(with: runIntervals) {
+            let summary = health.summary(for: workout.interval, hrMax: hrMax)
             entries.append(
-                s.isUsable
-                    ? LoadEntry(date: w.start, group: w.group, load: s.load, estimated: false)
+                summary.isUsable
+                    ? LoadEntry(date: workout.start, group: workout.group, load: summary.load, estimated: false)
                     : LoadEntry(
-                        date: w.start, group: w.group,
-                        load: LoadEntry.estimate(minutes: w.duration / 60, group: w.group), estimated: true))
+                        date: workout.start, group: workout.group,
+                        load: LoadEntry.estimate(minutes: workout.duration / 60, group: workout.group),
+                        estimated: true))
         }
         return entries
     }
@@ -326,19 +326,26 @@ struct HealthSections: View {
             guard let start = cal.date(byAdding: .weekOfYear, value: -i, to: thisWeek),
                 let end = cal.date(byAdding: .weekOfYear, value: 1, to: start)
             else { continue }
-            for g in WorkoutGroup.allCases {
-                let sum = entries.filter { $0.group == g && $0.date >= start && $0.date < end }.reduce(0) {
+            for group in WorkoutGroup.allCases {
+                let sum = entries.filter { $0.group == group && $0.date >= start && $0.date < end }.reduce(0) {
                     $0 + $1.load
                 }
-                result.append(WeekLoad(start: start, group: g, load: sum))
+                result.append(WeekLoad(start: start, group: group, load: sum))
             }
         }
         return result
     }
 
+    /// How fast the training load is rising, with advice for the user.
+    private struct RampAssessment {
+        let ratio: Double
+        let advice: String
+        let color: Color
+    }
+
     /// Acute (7 days) to chronic (28 days / 4) load ratio. Above ~1.5 the injury risk rises,
     /// especially for tendons, which adapt more slowly than aerobic fitness.
-    private func rampAssessment(_ entries: [LoadEntry]) -> (Double, String, Color)? {
+    private func rampAssessment(_ entries: [LoadEntry]) -> RampAssessment? {
         let now = Date()
         func sum(_ days: Double) -> Double {
             entries.filter { now.timeIntervalSince($0.date) < days * 86400 }.reduce(0) { $0 + $1.load }
@@ -351,17 +358,22 @@ struct HealthSections: View {
         let ratio = sum(7) / chronic
         switch ratio {
         case ..<0.8:
-            return (
-                ratio, "Weniger als zuletzt – passt für eine Entlastungswoche, sonst ruhig wieder einsteigen.", .blue
+            return RampAssessment(
+                ratio: ratio,
+                advice: "Weniger als zuletzt – passt für eine Entlastungswoche, sonst ruhig wieder einsteigen.",
+                color: .blue)
+        case ..<1.3:
+            return RampAssessment(ratio: ratio, advice: "Im grünen Bereich – gleichmäßig gesteigert.", color: .green)
+        case ..<1.5:
+            return RampAssessment(
+                ratio: ratio, advice: "Belastung steigt spürbar – lockere Läufe wirklich locker halten.", color: .orange
             )
-        case ..<1.3: return (ratio, "Im grünen Bereich – gleichmäßig gesteigert.", .green)
-        case ..<1.5: return (ratio, "Belastung steigt spürbar – lockere Läufe wirklich locker halten.", .orange)
         default:
-            return (
-                ratio,
-                "Deutlich mehr als in den Wochen davor. Sehnen brauchen länger als die Ausdauer – bei Ziehen in Schienbein, Achillessehne oder Knie ein paar Tage Pause.",
-                .red
-            )
+            return RampAssessment(
+                ratio: ratio,
+                advice:
+                    "Deutlich mehr als in den Wochen davor. Sehnen brauchen länger als die Ausdauer – bei Ziehen in Schienbein, Achillessehne oder Knie ein paar Tage Pause.",
+                color: .red)
         }
     }
 
@@ -371,8 +383,8 @@ struct HealthSections: View {
         let now = Date()
         let end = now.addingTimeInterval(-Double(endingDaysAgo) * 86400)
         let start = end.addingTimeInterval(-Double(lastDays) * 86400)
-        let v = values.filter { $0.date > start && $0.date <= end }.map(\.value)
-        return v.isEmpty ? nil : v.reduce(0, +) / Double(v.count)
+        let window = values.filter { $0.date > start && $0.date <= end }.map(\.value)
+        return window.isEmpty ? nil : window.reduce(0, +) / Double(window.count)
     }
 
     /// Change of the latest value compared with the last value at least `days` days earlier.
@@ -385,11 +397,11 @@ struct HealthSections: View {
 
     private func trend(_ delta: Double, higherIsBetter: Bool, digits: Int) -> some View {
         let threshold = digits == 0 ? 1.0 : 0.3
-        let up = delta > 0
-        let good = up == higherIsBetter
+        let rising = delta > 0
+        let good = rising == higherIsBetter
         let flat = abs(delta) < threshold
-        let text = (up ? "+" : "−") + abs(delta).formatted(.number.precision(.fractionLength(digits)))
-        return Label(text, systemImage: flat ? "arrow.right" : (up ? "arrow.up.right" : "arrow.down.right"))
+        let text = (rising ? "+" : "−") + abs(delta).formatted(.number.precision(.fractionLength(digits)))
+        return Label(text, systemImage: flat ? "arrow.right" : (rising ? "arrow.up.right" : "arrow.down.right"))
             .labelStyle(.titleAndIcon)
             .font(.caption)
             .foregroundStyle(flat ? Color.secondary : (good ? Color.green : Color.orange))
@@ -403,14 +415,13 @@ struct RunHeartRateSections: View {
     @AppStorage("maxHeartRate") private var maxHROverride = 0
 
     var body: some View {
-        let _ = health.revision
         let hrMax = health.hrMax(override: maxHROverride)
         let points = health.heartRates(in: run.interval)
         if points.count > 5 {
             let summary = HRSummary(points: points, interval: run.interval, hrMax: hrMax)
             Section("Puls (Apple Watch)") {
-                if let a = summary.avg { LabeledContent("Ø Puls", value: "\(Int(a.rounded())) /min") }
-                if let m = summary.max { LabeledContent("Max. Puls", value: "\(Int(m.rounded())) /min") }
+                if let avg = summary.avg { LabeledContent("Ø Puls", value: "\(Int(avg.rounded())) /min") }
+                if let max = summary.max { LabeledContent("Max. Puls", value: "\(Int(max.rounded())) /min") }
                 HeartRateChart(points: points, hrMax: hrMax)
             }
             HRZonesSection(summary: summary, hrMax: hrMax)

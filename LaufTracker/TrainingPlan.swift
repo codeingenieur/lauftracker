@@ -71,25 +71,26 @@ struct RacketSport: Hashable {
         static let name = "racketSportName"
     }
 
-    func plays(inWeek w: Int) -> Bool {
-        guard let d = weekday, (0...6).contains(d) else { return false }
-        return !everyOtherWeek || w % 2 == parity
+    func plays(inWeek week: Int) -> Bool {
+        guard let day = weekday, (0...6).contains(day) else { return false }
+        return !everyOtherWeek || week % 2 == parity
     }
 
     static func load(_ defaults: UserDefaults = .standard) -> RacketSport {
-        let s = standard
-        let day = defaults.object(forKey: Key.weekday) as? Int ?? (s.weekday ?? -1)
+        let fallback = standard
+        let day = defaults.object(forKey: Key.weekday) as? Int ?? (fallback.weekday ?? -1)
         return RacketSport(
             weekday: day >= 0 ? day : nil,
-            everyOtherWeek: defaults.object(forKey: Key.everyOtherWeek) as? Bool ?? s.everyOtherWeek,
-            parity: defaults.object(forKey: Key.parity) as? Int ?? s.parity,
-            name: defaults.string(forKey: Key.name) ?? s.name)
+            everyOtherWeek: defaults.object(forKey: Key.everyOtherWeek) as? Bool ?? fallback.everyOtherWeek,
+            parity: defaults.object(forKey: Key.parity) as? Int ?? fallback.parity,
+            name: defaults.string(forKey: Key.name) ?? fallback.name)
     }
 }
 
 /// Training plan for "Landshut läuft" (half marathon, April 4, 2027), starting Monday, December 7, 2026.
 /// 17 weeks: run-walk intro, base, build, taper.
-/// Weekly frame: Mon core & stability · Tue run · Wed off · Thu run · Fri core & stability · Sat mobility · Sun long run.
+/// Weekly frame: Mon core & stability · Tue run · Wed off · Thu run · Fri core & stability ·
+/// Sat mobility · Sun long run.
 /// Tennis/padel goes on its day; the displaced session moves to Wednesday.
 enum TrainingPlan {
 
@@ -108,8 +109,8 @@ enum TrainingPlan {
     static let weekdayShort = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
 
     static func dayKey(_ date: Date) -> String {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
     /// 0 = Monday … 6 = Sunday.
@@ -279,10 +280,10 @@ enum TrainingPlan {
         calendar.date(byAdding: .day, value: 7 * week + weekday, to: start) ?? start
     }
 
-    static func week(index w: Int, sport: RacketSport, racePace: String) -> PlanWeek {
-        let spec = specs[w]
-        let isRaceWeek = w == specs.count - 1
-        let weekStart = calendar.date(byAdding: .day, value: 7 * w, to: start) ?? start
+    static func week(index weekIndex: Int, sport: RacketSport, racePace: String) -> PlanWeek {
+        let spec = specs[weekIndex]
+        let isRaceWeek = weekIndex == specs.count - 1
+        let weekStart = calendar.date(byAdding: .day, value: 7 * weekIndex, to: start) ?? start
 
         var slots: [Item?] = Array(repeating: nil, count: 7)
         slots[0] = coreItem(spec)
@@ -297,22 +298,8 @@ enum TrainingPlan {
                 detail: "Ganz entspannt: ausrollen und Beweglichkeit für Hüfte, Waden und Rücken.", minutes: 20)
         slots[6] = spec.sun
 
-        // Race week: no racket sport from Friday, and not on Monday either (race pace would follow the next day).
-        if sport.plays(inWeek: w), let t = sport.weekday, !(isRaceWeek && (t >= 4 || t == 0)) {
-            let tennis = Item(
-                kind: .tennis, title: sport.name,
-                detail: "Zählt als intensive Einheit – am Tag danach nur locker.", minutes: 90)
-            if t == 6 {
-                // Racket sport on Sunday: long run moves to Saturday, mobility to Wednesday.
-                if slots[2] == nil { slots[2] = slots[5] }
-                slots[5] = slots[6]
-                slots[6] = tennis
-            } else {
-                if t != 2, let displaced = slots[t], slots[2] == nil { slots[2] = displaced }
-                slots[t] = tennis
-                // Played on Monday: swap Tuesday's intervals/tempo with Thursday's easy run.
-                if t == 0, slots[1]?.kind == .quality, slots[3]?.kind == .easyRun { slots.swapAt(1, 3) }
-            }
+        if sport.plays(inWeek: weekIndex) {
+            placeRacketSport(sport, in: &slots, isRaceWeek: isRaceWeek)
         }
 
         var sessions: [PlanSession] = []
@@ -324,22 +311,42 @@ enum TrainingPlan {
                 PlanSession(
                     date: day, kind: item.kind, title: item.title,
                     detail: item.detail.replacingOccurrences(of: "RACEPACE", with: racePace),
-                    minutes: item.minutes, week: w))
+                    minutes: item.minutes, week: weekIndex))
             if item.kind == .longRun || item.kind == .test {
                 sessions.append(
                     PlanSession(
                         date: day, kind: .recovery, title: "Ausrollen & Dehnen",
                         detail: "Nach dem langen Lauf: erst mit der Faszienrolle ausrollen, dann ruhig dehnen.",
-                        minutes: 15, week: w))
+                        minutes: 15, week: weekIndex))
             } else if item.kind.isRun && item.kind != .race {
                 sessions.append(
                     PlanSession(
                         date: day, kind: .stretch, title: "Dehnen nach dem Lauf",
                         detail: "Direkt nach dem Auslaufen, jede Dehnung ruhig halten, nicht wippen.",
-                        minutes: 10, week: w))
+                        minutes: 10, week: weekIndex))
             }
         }
-        return PlanWeek(index: w, start: weekStart, phase: spec.phase, focus: spec.focus, sessions: sessions)
+        return PlanWeek(index: weekIndex, start: weekStart, phase: spec.phase, focus: spec.focus, sessions: sessions)
+    }
+
+    /// Puts the racket sport on its weekday; the session it displaces moves to Wednesday.
+    private static func placeRacketSport(_ sport: RacketSport, in slots: inout [Item?], isRaceWeek: Bool) {
+        // Race week: no racket sport from Friday, and not on Monday either (race pace would follow the next day).
+        guard let sportDay = sport.weekday, !(isRaceWeek && (sportDay >= 4 || sportDay == 0)) else { return }
+        let racket = Item(
+            kind: .tennis, title: sport.name,
+            detail: "Zählt als intensive Einheit – am Tag danach nur locker.", minutes: 90)
+        if sportDay == 6 {
+            // Racket sport on Sunday: long run moves to Saturday, mobility to Wednesday.
+            if slots[2] == nil { slots[2] = slots[5] }
+            slots[5] = slots[6]
+            slots[6] = racket
+        } else {
+            if sportDay != 2, let displaced = slots[sportDay], slots[2] == nil { slots[2] = displaced }
+            slots[sportDay] = racket
+            // Played on Monday: swap Tuesday's intervals/tempo with Thursday's easy run.
+            if sportDay == 0, slots[1]?.kind == .quality, slots[3]?.kind == .easyRun { slots.swapAt(1, 3) }
+        }
     }
 
     private static func coreItem(_ spec: WeekSpec) -> Item {

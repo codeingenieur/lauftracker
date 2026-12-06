@@ -9,11 +9,13 @@ that imports exercises from Instagram/YouTube. Personal use only, not on the App
 - **Talk to the user in German.** All in-app UI text is German (informal "du", short, friendly).
 - **Everything in the repo is English:** commit messages, code comments, doc comments, docs, script output.
   Write for humans: explain *why*, not what the next line does.
-- Swift: [API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/), `///` doc comments
-  on types and non-obvious members, `// MARK:` sections. Formatting per `.swift-format` (Apple's swift-format):
-  `swift format lint -r LaufTracker Shared ShareExtension tools` must be clean,
-  `swift format -i -r …` fixes it.
+- Swift: [API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/) – descriptive names
+  (no one-letter variables except `i`, `x`, `y`, `dx`, `dt` …), `///` doc comments on types and non-obvious
+  members, `// MARK:` sections, no force unwraps/tries in app code.
+  Formatting: swift-format (`.swift-format`); extra rules: SwiftLint (`.swiftlint.yml`, dev tool only, not part of
+  the Xcode build).
 - Python (`tools/`): PEP 8 and PEP 257 (docstrings), checked with `pycodestyle` and `pydocstyle`.
+- **`scripts/lint.sh` must pass after every change** (`scripts/lint.sh --fix` auto-fixes formatting first).
 - Never rename stored SwiftData properties, enum raw values, UserDefaults keys or plan session ids just to
   translate them – there is real data on the phone.
 
@@ -62,7 +64,7 @@ LaufTracker/                 App target
 Shared/SharedStore.swift     In the app AND the extension: buffer for shared exercises (app group UserDefaults)
 ShareExtension/              Share extension (SwiftUI form, LinkPresentation for the title)
 Config/                      Info.plist (UIBackgroundModes only), entitlements (app group, HealthKit)
-scripts/                     build-sim.sh, install-device.sh
+scripts/                     build-sim.sh, install-device.sh, lint.sh
 tools/sketches/              poses.py (sketch data), render.py (preview), generate_swift.py
 tools/plantest/              Run the plan without an iPhone (run.sh)
 tools/icon/make_icon.swift   Draw the app icon: swift tools/icon/make_icon.swift <dir> number,
@@ -74,6 +76,7 @@ docs/                        TRAINING_KNOWLEDGE.md, DECISIONS.md, TRAINING_PLAN.
 ## Build & install
 ```bash
 scripts/build-sim.sh          # compile check, no signing needed – after EVERY code change
+scripts/lint.sh               # swift-format + SwiftLint + PEP 8/257 – after EVERY code change
 scripts/install-device.sh     # build + install on the connected iPhone + launch (team ID detected automatically)
 ```
 - Bundle IDs: `de.tobias.lauftracker`, extension `de.tobias.lauftracker.share`; app group `group.de.tobias.lauftracker`.

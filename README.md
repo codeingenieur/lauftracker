@@ -36,11 +36,14 @@ open ideas in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Code style
 - Swift: [API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/), formatted with
-  swift-format (config in [`.swift-format`](.swift-format)):
-  ```bash
-  swift format lint -r LaufTracker Shared ShareExtension tools
-  ```
-- Python tools: PEP 8 / PEP 257 (`pycodestyle tools/`, `pydocstyle tools/`).
+  swift-format ([`.swift-format`](.swift-format)) and checked with SwiftLint ([`.swiftlint.yml`](.swiftlint.yml)).
+- Python tools: PEP 8 / PEP 257.
+
+```bash
+scripts/lint.sh         # run all checks
+scripts/lint.sh --fix   # auto-fix formatting, then check
+```
+SwiftLint is a development tool only (`brew install swiftlint`); the app itself has no external dependencies.
 
 ## Changing sketches
 ```bash

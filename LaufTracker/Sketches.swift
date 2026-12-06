@@ -23,8 +23,8 @@ struct Pose {
 extension SketchKind {
     /// Suggests a matching sketch based on the title (for shared exercises).
     static func suggest(for title: String) -> SketchKind? {
-        let t = title.lowercased()
-        let isStretch = t.contains("dehn") || t.contains("stretch")
+        let lowered = title.lowercased()
+        let isStretch = lowered.contains("dehn") || lowered.contains("stretch")
         let rules: [([String], SketchKind)] = [
             (["copenhagen", "adduktor"], .copenhagen),
             (["bulgar", "split squat"], .splitSquat),
@@ -49,21 +49,25 @@ extension SketchKind {
             (["superman", "rückenstrecker"], .superman),
             (["mountain", "bergsteiger"], .mountainClimber),
         ]
-        let isRolling = ["rolle", "roller", "foam", "faszie", "ausroll"].contains { t.contains($0) }
+        let isRolling = ["rolle", "roller", "foam", "faszie", "ausroll"].contains { lowered.contains($0) }
         if isRolling {
-            if t.contains("rücken") || t.contains("back") { return .rollUpperBack }
-            if t.contains("gesäß") || t.contains("glute") || t.contains("po ") { return .rollGlute }
-            if t.contains("oberschenkel") || t.contains("quad") { return .rollQuad }
-            if t.contains("brücke") || t.contains("bridge") || t.contains("curl") { return .rollerBridgeCurl }
+            if lowered.contains("rücken") || lowered.contains("back") { return .rollUpperBack }
+            if lowered.contains("gesäß") || lowered.contains("glute") || lowered.contains("po ") { return .rollGlute }
+            if lowered.contains("oberschenkel") || lowered.contains("quad") { return .rollQuad }
+            if lowered.contains("brücke") || lowered.contains("bridge") || lowered.contains("curl") {
+                return .rollerBridgeCurl
+            }
             return .rollCalf
         }
-        if (t.contains("einbein") || t.contains("single leg")) && (t.contains("beckenheben") || t.contains("bridge")) {
+        if (lowered.contains("einbein") || lowered.contains("single leg"))
+            && (lowered.contains("beckenheben") || lowered.contains("bridge"))
+        {
             return .singleLegBridge
         }
-        if t.contains("wade") || t.contains("calf") {
+        if lowered.contains("wade") || lowered.contains("calf") {
             return isStretch ? .calfStretch : .calfRaise
         }
-        return rules.first { rule in rule.0.contains { t.contains($0) } }?.1
+        return rules.first { rule in rule.0.contains { lowered.contains($0) } }?.1
     }
 }
 
@@ -81,22 +85,23 @@ struct ExerciseSketchView: View {
             let originY = (size.height - 70 * scale) / 2
             let limb = max(1.5, scale * 2.4)
 
-            func point(_ p: CGPoint, _ dx: CGFloat) -> CGPoint {
-                CGPoint(x: originX + (p.x + dx) * scale, y: originY + p.y * scale)
+            func point(_ world: CGPoint, _ dx: CGFloat) -> CGPoint {
+                CGPoint(x: originX + (world.x + dx) * scale, y: originY + world.y * scale)
             }
             func stroke(_ path: Path, _ color: Color, _ width: CGFloat) {
                 ctx.stroke(
                     path, with: .color(color),
                     style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
             }
-            func segment(_ pose: Pose, _ a: String, _ b: String, _ dx: CGFloat, _ color: Color, _ width: CGFloat) {
-                guard let pa = pose[a], let pb = pose[b] else { return }
-                var path = Path()
-                path.move(to: point(pa, dx))
-                path.addLine(to: point(pb, dx))
-                stroke(path, color, width)
-            }
             func figure(_ pose: Pose, _ dx: CGFloat) {
+                /// One limb or neck between two joints of this pose.
+                func segment(_ fromJoint: String, _ toJoint: String, _ color: Color, _ width: CGFloat) {
+                    guard let start = pose[fromJoint], let end = pose[toJoint] else { return }
+                    var path = Path()
+                    path.move(to: point(start, dx))
+                    path.addLine(to: point(end, dx))
+                    stroke(path, color, width)
+                }
                 let near = Color.orange
                 let far = Color.orange.opacity(0.45)
                 for (suffix, color) in [("F", far), ("N", near)] {
@@ -111,25 +116,29 @@ struct ExerciseSketchView: View {
                             }
                             stroke(torso, near, limb * 1.15)
                         }
-                        segment(pose, "neck", "head", dx, near, limb * 0.8)
+                        segment("neck", "head", near, limb * 0.8)
                     }
-                    segment(pose, "neck", "e" + suffix, dx, color, limb)
-                    segment(pose, "e" + suffix, "h" + suffix, dx, color, limb)
-                    segment(pose, "hip", "k" + suffix, dx, color, limb)
-                    segment(pose, "k" + suffix, "f" + suffix, dx, color, limb)
-                    segment(pose, "f" + suffix, "t" + suffix, dx, color, limb * 0.8)
+                    segment("neck", "e" + suffix, color, limb)
+                    segment("e" + suffix, "h" + suffix, color, limb)
+                    segment("hip", "k" + suffix, color, limb)
+                    segment("k" + suffix, "f" + suffix, color, limb)
+                    segment("f" + suffix, "t" + suffix, color, limb * 0.8)
                 }
                 if let head = pose["head"] {
-                    let c = point(head, dx)
-                    let r = 4.3 * scale
+                    let center = point(head, dx)
+                    let radius = 4.3 * scale
                     ctx.fill(
-                        Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)),
+                        Path(
+                            ellipseIn: CGRect(
+                                x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius)),
                         with: .color(near))
                 }
                 if let roll = pose["roll"] {
-                    let c = point(roll, dx)
-                    let r = 4.5 * scale
-                    let circle = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
+                    let center = point(roll, dx)
+                    let radius = 4.5 * scale
+                    let circle = Path(
+                        ellipseIn: CGRect(
+                            x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
                     ctx.fill(circle, with: .color(Color.teal.opacity(0.35)))
                     stroke(circle, Color.teal, max(1, scale * 0.8))
                 }
@@ -140,8 +149,8 @@ struct ExerciseSketchView: View {
             floor.addLine(to: point(CGPoint(x: worldWidth, y: 64.8), 0))
             stroke(floor, Color.secondary.opacity(0.4), max(1, scale * 0.5))
 
-            func props(_ dx: CGFloat) {
-                let p = kind.props
+            func drawProps(_ dx: CGFloat) {
+                let props = kind.props
                 func line(_ x: CGFloat, _ top: CGFloat) {
                     var wall = Path()
                     wall.move(to: point(CGPoint(x: x, y: top), dx))
@@ -149,17 +158,17 @@ struct ExerciseSketchView: View {
                     stroke(wall, .secondary, max(1, scale))
                 }
                 func block(_ x: CGFloat, _ top: CGFloat, _ width: CGFloat) {
-                    let a = point(CGPoint(x: x, y: top), dx)
-                    let rect = CGRect(x: a.x, y: a.y, width: width * scale, height: (64 - top) * scale)
+                    let topLeft = point(CGPoint(x: x, y: top), dx)
+                    let rect = CGRect(x: topLeft.x, y: topLeft.y, width: width * scale, height: (64 - top) * scale)
                     ctx.fill(Path(roundedRect: rect, cornerRadius: scale), with: .color(Color.secondary.opacity(0.25)))
                 }
-                if p.contains("wall") { line(88, 8) }
-                if p.contains("wallBack") { line(34, 4) }
-                if p.contains("bench") { block(6, 50, 22) }
-                if p.contains("step") { block(56, 57, 26) }
+                if props.contains("wall") { line(88, 8) }
+                if props.contains("wallBack") { line(34, 4) }
+                if props.contains("bench") { block(6, 50, 22) }
+                if props.contains("step") { block(56, 57, 26) }
             }
 
-            props(0)
+            drawProps(0)
             figure(kind.startPose, 0)
             if let end {
                 var arrow = Path()
@@ -169,7 +178,7 @@ struct ExerciseSketchView: View {
                 arrow.addLine(to: point(CGPoint(x: 112, y: 35), 0))
                 arrow.addLine(to: point(CGPoint(x: 107, y: 39), 0))
                 stroke(arrow, .secondary, max(1, scale * 0.8))
-                props(110)
+                drawProps(110)
                 figure(end, 110)
             }
         }

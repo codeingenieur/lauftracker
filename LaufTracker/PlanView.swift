@@ -122,7 +122,7 @@ struct PlanView: View {
         // Watch workouts from Apple Health tick sessions off automatically.
         let watch = health.doneDayKeys
         switch session.kind {
-        case let k where k.isRun: return watch.contains("\(day)-run")
+        case let kind where kind.isRun: return watch.contains("\(day)-run")
         case .tennis: return watch.contains("\(day)-racket") || watch.contains("\(day)-other")
         case .core: return watch.contains("\(day)-strength")
         default: return false

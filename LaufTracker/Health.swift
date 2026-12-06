@@ -28,8 +28,8 @@ struct HealthWorkout: Identifiable, Hashable {
     let maxHR: Double?
     let source: String
 
-    static func == (a: Self, b: Self) -> Bool { a.id == b.id }
-    func hash(into h: inout Hasher) { h.combine(id) }
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 
     var group: WorkoutGroup { Self.group(type) }
     var interval: DateInterval { DateInterval(start: start, end: max(start, end)) }
@@ -45,8 +45,8 @@ struct HealthWorkout: Identifiable, Hashable {
         return Self.icons[type] ?? "figure.mixed.cardio"
     }
 
-    static func group(_ t: HKWorkoutActivityType) -> WorkoutGroup {
-        switch t {
+    static func group(_ type: HKWorkoutActivityType) -> WorkoutGroup {
+        switch type {
         case .running: return .run
         case .tennis, .pickleball, .squash, .racquetball, .badminton, .tableTennis: return .racket
         case .functionalStrengthTraining, .traditionalStrengthTraining, .coreTraining,
@@ -96,13 +96,13 @@ struct HRSummary {
         guard !points.isEmpty, interval.duration > 0 else { return }
         var covered = 0.0
         var weighted = 0.0
-        for (i, p) in points.enumerated() {
+        for (i, point) in points.enumerated() {
             let next = i + 1 < points.count ? points[i + 1].date : interval.end
             // Count gaps (pauses, loose watch) as 60 s at most.
-            let dt = min(Swift.max(0, next.timeIntervalSince(p.date)), 60)
+            let dt = min(Swift.max(0, next.timeIntervalSince(point.date)), 60)
             covered += dt
-            weighted += p.bpm * dt
-            let pct = p.bpm / hrMax
+            weighted += point.bpm * dt
+            let pct = point.bpm / hrMax
             if pct >= 0.5 {
                 zoneMinutes[Swift.min(4, Int((pct - 0.5) * 10))] += dt / 60
             }
@@ -153,9 +153,8 @@ final class HealthStore {
     var isLoading = false
 
     @ObservationIgnored private let store = HKHealthStore()
-    @ObservationIgnored private var heartRates: [HRPoint] = []
-    /// Bumped on every load so views recompute their heart-rate analyses.
-    var revision = 0
+    /// Observed (not ignored) so views that analyze heart rate refresh after a reload.
+    private var heartRates: [HRPoint] = []
 
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
     var isConnected: Bool { UserDefaults.standard.bool(forKey: Self.connectedKey) }
@@ -210,7 +209,6 @@ final class HealthStore {
                 .heartRateVariabilitySDNN, unit: .secondUnit(with: .milli),
                 since: cal.date(byAdding: .day, value: -90, to: now) ?? now)
             lastError = nil
-            revision += 1
         } catch {
             lastError = error.localizedDescription
         }
@@ -221,46 +219,40 @@ final class HealthStore {
         let query = HKSampleQueryDescriptor(
             predicates: [.workout(pred)],
             sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)])
-        return try await query.result(for: store).map { w in
-            let hr = w.statistics(for: HKQuantityType(.heartRate))
-            let dist = w.statistics(for: HKQuantityType(.distanceWalkingRunning))?.sumQuantity()?.doubleValue(
+        return try await query.result(for: store).map { workout in
+            let hr = workout.statistics(for: HKQuantityType(.heartRate))
+            let dist = workout.statistics(for: HKQuantityType(.distanceWalkingRunning))?.sumQuantity()?.doubleValue(
                 for: .meter())
             return HealthWorkout(
-                id: w.uuid, type: w.workoutActivityType, start: w.startDate, end: w.endDate,
-                duration: w.duration,
+                id: workout.uuid, type: workout.workoutActivityType, start: workout.startDate, end: workout.endDate,
+                duration: workout.duration,
                 distance: dist.flatMap { $0 > 0 ? $0 : nil },
-                energy: w.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(
+                energy: workout.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(
                     for: .kilocalorie()),
                 avgHR: hr?.averageQuantity()?.doubleValue(for: Self.bpm),
                 maxHR: hr?.maximumQuantity()?.doubleValue(for: Self.bpm),
-                source: w.sourceRevision.source.name)
+                source: workout.sourceRevision.source.name)
         }
     }
 
     /// Heart rate only within session intervals – the whole day would be far too many samples.
     private func loadHeartRates(in intervals: [DateInterval]) async throws -> [HRPoint] {
         guard !intervals.isEmpty else { return [] }
-        let preds = intervals.map { HKQuery.predicateForSamples(withStart: $0.start, end: $0.end) }
-        let query = HKSampleQueryDescriptor(
-            predicates: [
-                .quantitySample(
-                    type: HKQuantityType(.heartRate),
-                    predicate: NSCompoundPredicate(orPredicateWithSubpredicates: preds))
-            ],
-            sortDescriptors: [SortDescriptor(\.startDate)])
+        let inIntervals = NSCompoundPredicate(
+            orPredicateWithSubpredicates: intervals.map {
+                HKQuery.predicateForSamples(withStart: $0.start, end: $0.end)
+            })
+        let samples = HKSamplePredicate.quantitySample(type: HKQuantityType(.heartRate), predicate: inIntervals)
+        let query = HKSampleQueryDescriptor(predicates: [samples], sortDescriptors: [SortDescriptor(\.startDate)])
         return try await query.result(for: store).map {
             HRPoint(date: $0.startDate, bpm: $0.quantity.doubleValue(for: Self.bpm))
         }
     }
 
     private func loadValues(_ id: HKQuantityTypeIdentifier, unit: HKUnit, since: Date) async throws -> [DatedValue] {
-        let query = HKSampleQueryDescriptor(
-            predicates: [
-                .quantitySample(
-                    type: HKQuantityType(id),
-                    predicate: HKQuery.predicateForSamples(withStart: since, end: nil))
-            ],
-            sortDescriptors: [SortDescriptor(\.startDate)])
+        let samples = HKSamplePredicate.quantitySample(
+            type: HKQuantityType(id), predicate: HKQuery.predicateForSamples(withStart: since, end: nil))
+        let query = HKSampleQueryDescriptor(predicates: [samples], sortDescriptors: [SortDescriptor(\.startDate)])
         return try await query.result(for: store).map {
             DatedValue(date: $0.startDate, value: $0.quantity.doubleValue(for: unit))
         }
@@ -299,8 +291,8 @@ final class HealthStore {
 
     /// Watch workouts that do not overlap an app-recorded run (those would be duplicates).
     func workoutsExcludingOverlaps(with runs: [DateInterval]) -> [HealthWorkout] {
-        workouts.filter { w in
-            !(w.group == .run && runs.contains { $0.intersects(w.interval) })
+        workouts.filter { workout in
+            !(workout.group == .run && runs.contains { $0.intersects(workout.interval) })
         }
     }
 
@@ -326,8 +318,8 @@ enum VDOT {
     static func raceTime(vo2: Double, meters: Double) -> TimeInterval? {
         guard vo2 > 20 else { return nil }
         func ratio(_ minutes: Double) -> Double {
-            let v = meters / minutes
-            let cost = -4.60 + 0.182258 * v + 0.000104 * v * v
+            let speed = meters / minutes  // m/min
+            let cost = -4.60 + 0.182258 * speed + 0.000104 * speed * speed
             let pct = 0.8 + 0.1894393 * exp(-0.012778 * minutes) + 0.2989558 * exp(-0.1932605 * minutes)
             return cost / pct
         }

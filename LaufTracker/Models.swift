@@ -151,53 +151,57 @@ func segments(of points: [RoutePoint]) -> [[CLLocationCoordinate2D]] {
     var result: [[CLLocationCoordinate2D]] = []
     var current: [CLLocationCoordinate2D] = []
     var seg = points.first?.seg ?? 0
-    for p in points {
-        if p.seg != seg {
+    for point in points {
+        if point.seg != seg {
             if current.count > 1 { result.append(current) }
             current = []
-            seg = p.seg
+            seg = point.seg
         }
-        current.append(CLLocationCoordinate2D(latitude: p.lat, longitude: p.lon))
+        current.append(CLLocationCoordinate2D(latitude: point.lat, longitude: point.lon))
     }
     if current.count > 1 { result.append(current) }
     return result
 }
 
 enum Fmt {
-    static func duration(_ t: TimeInterval) -> String {
-        let s = max(0, Int(t.rounded()))
-        let h = s / 3600
-        let m = (s % 3600) / 60
-        let sec = s % 60
-        return h > 0
-            ? String(format: "%d:%02d:%02d", h, m, sec)
-            : String(format: "%02d:%02d", m, sec)
+    /// "1:05:09" or "05:09".
+    static func duration(_ time: TimeInterval) -> String {
+        let total = max(0, Int(time.rounded()))
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        let seconds = total % 60
+        return hours > 0
+            ? String(format: "%d:%02d:%02d", hours, minutes, seconds)
+            : String(format: "%02d:%02d", minutes, seconds)
     }
 
-    static func pace(_ p: Double?) -> String {
-        guard let p, p.isFinite, p > 0, p < 1800 else { return "–:––" }
-        let s = Int(p.rounded())
-        return String(format: "%d:%02d", s / 60, s % 60)
+    /// Seconds per kilometer as "5:27"; a dash for missing or implausible values.
+    static func pace(_ secondsPerKm: Double?) -> String {
+        guard let secondsPerKm, secondsPerKm.isFinite, secondsPerKm > 0, secondsPerKm < 1800 else { return "–:––" }
+        let total = Int(secondsPerKm.rounded())
+        return String(format: "%d:%02d", total / 60, total % 60)
     }
 
     static func km(_ meters: Double) -> String {
         (meters / 1000).formatted(.number.precision(.fractionLength(2)))
     }
 
-    static func spoken(_ t: TimeInterval) -> String {
-        let s = max(0, Int(t.rounded()))
-        let h = s / 3600
-        let m = (s % 3600) / 60
-        let sec = s % 60
+    /// A duration as spoken German for the voice announcements.
+    static func spoken(_ time: TimeInterval) -> String {
+        let total = max(0, Int(time.rounded()))
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        let seconds = total % 60
         var parts: [String] = []
-        if h > 0 { parts.append(h == 1 ? "1 Stunde" : "\(h) Stunden") }
-        parts.append(m == 1 ? "1 Minute" : "\(m) Minuten")
-        parts.append("\(sec) Sekunden")
+        if hours > 0 { parts.append(hours == 1 ? "1 Stunde" : "\(hours) Stunden") }
+        parts.append(minutes == 1 ? "1 Minute" : "\(minutes) Minuten")
+        parts.append("\(seconds) Sekunden")
         return parts.joined(separator: " ")
     }
 
-    static func spokenPace(_ p: Double) -> String {
-        let s = max(0, Int(p.rounded()))
-        return "\(s / 60) Minuten \(s % 60)"
+    /// A pace as spoken German, e.g. "5 Minuten 27".
+    static func spokenPace(_ secondsPerKm: Double) -> String {
+        let total = max(0, Int(secondsPerKm.rounded()))
+        return "\(total / 60) Minuten \(total % 60)"
     }
 }

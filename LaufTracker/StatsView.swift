@@ -7,8 +7,6 @@ struct StatsView: View {
     @AppStorage("targetSeconds") private var targetSeconds = 6900.0  // 1:55:00
 
     private static let halfMarathon = 21097.5
-    private static let raceDate = Calendar.current.date(
-        from: DateComponents(year: 2027, month: 4, day: 4, hour: 10))!
 
     private struct Week {
         let start: Date
@@ -29,10 +27,10 @@ struct StatsView: View {
                 HealthSections(runs: runs)
 
                 Section("Wochenkilometer") {
-                    Chart(weeks, id: \.start) { w in
+                    Chart(weeks, id: \.start) { week in
                         BarMark(
-                            x: .value("Woche", w.start, unit: .weekOfYear),
-                            y: .value("km", w.km)
+                            x: .value("Woche", week.start, unit: .weekOfYear),
+                            y: .value("km", week.km)
                         )
                         .foregroundStyle(.orange)
                     }
@@ -70,7 +68,7 @@ struct StatsView: View {
             cal.dateComponents(
                 [.day],
                 from: cal.startOfDay(for: Date()),
-                to: cal.startOfDay(for: Self.raceDate)
+                to: cal.startOfDay(for: TrainingPlan.raceDay)
             ).day ?? 0
         return max(0, days)
     }

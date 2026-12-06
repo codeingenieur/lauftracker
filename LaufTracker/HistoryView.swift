@@ -12,14 +12,14 @@ struct HistoryView: View {
         case workout(HealthWorkout)
         var date: Date {
             switch self {
-            case .run(let r): return r.date
-            case .workout(let w): return w.start
+            case .run(let run): return run.date
+            case .workout(let workout): return workout.start
             }
         }
         var id: AnyHashable {
             switch self {
-            case .run(let r): return r.persistentModelID
-            case .workout(let w): return w.id
+            case .run(let run): return run.persistentModelID
+            case .workout(let workout): return workout.id
             }
         }
     }
@@ -48,11 +48,11 @@ struct HistoryView: View {
                                 Label("Löschen", systemImage: "trash")
                             }
                         }
-                    case .workout(let w):
+                    case .workout(let workout):
                         NavigationLink {
-                            WorkoutDetailView(workout: w)
+                            WorkoutDetailView(workout: workout)
                         } label: {
-                            WorkoutRow(workout: w)
+                            WorkoutRow(workout: workout)
                         }
                     }
                 }
@@ -128,16 +128,16 @@ struct RunDetailView: View {
             if !run.splits.isEmpty {
                 Section("Kilometer") {
                     ForEach(run.splits.indices, id: \.self) { i in
-                        let s = run.splits[i]
+                        let split = run.splits[i]
                         HStack(spacing: 10) {
                             Text("km \(i + 1)")
                                 .frame(width: 52, alignment: .leading)
                                 .foregroundStyle(.secondary)
                             Capsule()
-                                .fill(s == fastest ? Color.orange : Color.orange.opacity(0.45))
-                                .frame(width: max(12, 140 * fastest / s), height: 10)
+                                .fill(split == fastest ? Color.orange : Color.orange.opacity(0.45))
+                                .frame(width: max(12, 140 * fastest / split), height: 10)
                             Spacer()
-                            Text(Fmt.pace(s))
+                            Text(Fmt.pace(split))
                                 .monospacedDigit()
                         }
                     }
