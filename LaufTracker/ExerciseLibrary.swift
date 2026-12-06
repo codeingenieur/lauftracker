@@ -188,7 +188,7 @@ enum ExerciseLibrary {
         Seed(
             title: "Ausfallschritt halten + Wadenheben", category: .stabi, dosage: "3 × 12 je Bein", sketch: .lunge,
             details:
-                "Tiefer Ausfallschritt, das hintere Knie schwebt knapp über dem Boden. In dieser Position die Ferse des vorderen Fußes heben und langsam senken. Später die Hantel auf der Seite des vorderen Beins halten. Kräftigt Wade und Achillessehne in der Position, in der sie beim Laufen arbeiten.",
+                "Tiefer Ausfallschritt, das hintere Knie schwebt knapp über dem Boden. In dieser Position die Ferse des vorderen Fußes heben und langsam senken. Wenn 3 × 12 locker gehen, die Hantel auf der Seite des vorderen Beins halten – mit 6 kg starten, bis 10 kg steigern. Kräftigt Wade und Achillessehne in der Position, in der sie beim Laufen arbeiten.",
             sourceURL: "https://www.instagram.com/theresa.sz/reel/DeH-BVARqUX/"),
         Seed(
             title: "Einbeiniger Wandsitz", category: .stabi, dosage: "3 × 20–30 s je Bein", sketch: .squat,
@@ -240,7 +240,7 @@ enum ExerciseLibrary {
         Seed(
             title: "Kurzhantel-Überzug", category: .mobility, dosage: "3 × 10", sketch: nil,
             details:
-                "Mit dem oberen Rücken quer auf Sofa oder Bank, Füße am Boden, Gesäß anspannen. Die Hantel mit beiden Händen über der Brust halten, Ellbogen leicht gebeugt und fest. Langsam hinter den Kopf absenken, bis es in Brust und seitlichem Rücken zieht, und zurück. Öffnet den Brustkorb gegen den Rundrücken vom Sitzen. Mit leichtem Gewicht anfangen.",
+                "Mit dem oberen Rücken quer auf Sofa oder Bank, Füße am Boden, Gesäß anspannen. Die Hantel mit beiden Händen über der Brust halten, Ellbogen leicht gebeugt und fest. Langsam hinter den Kopf absenken, bis es in Brust und seitlichem Rücken zieht, und zurück. Öffnet den Brustkorb gegen den Rundrücken vom Sitzen. Mit 3–5 kg anfangen; es geht um die Dehnung, nicht um viel Gewicht.",
             sourceURL: "https://www.instagram.com/maxim_mihalcea/reel/DfJ14AQtYNC/"),
     ]
 
@@ -249,6 +249,30 @@ enum ExerciseLibrary {
         insert(seeds, key: "exerciseSeedV1", firstIndex: 0, into: context)
         insert(seedsV2, key: "exerciseSeedV2", firstIndex: 100, into: context)
         insert(instagramPicks, key: "exerciseImportInstagramV1", firstIndex: 1000, asOwn: true, into: context)
+        addDumbbellWeights(context)
+    }
+
+    /// The Instagram picks first went out without weights; the user then said the dumbbell goes from 3 to 10 kg.
+    /// Updates the two texts once, but only where the user hasn't edited them.
+    @MainActor
+    private static func addDumbbellWeights(_ context: ModelContext) {
+        let key = "exerciseDumbbellWeightsV1"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        let replacements = [
+            (
+                "Später die Hantel auf der Seite des vorderen Beins halten.",
+                "Wenn 3 × 12 locker gehen, die Hantel auf der Seite des vorderen Beins halten – mit 6 kg starten, bis 10 kg steigern."
+            ),
+            ("Mit leichtem Gewicht anfangen.", "Mit 3–5 kg anfangen; es geht um die Dehnung, nicht um viel Gewicht."),
+        ]
+        let own = (try? context.fetch(FetchDescriptor<Exercise>(predicate: #Predicate { !$0.isBuiltIn }))) ?? []
+        for exercise in own {
+            for (old, new) in replacements where exercise.details.contains(old) {
+                exercise.details = exercise.details.replacingOccurrences(of: old, with: new)
+            }
+        }
+        try? context.save()
+        UserDefaults.standard.set(true, forKey: key)
     }
 
     @MainActor

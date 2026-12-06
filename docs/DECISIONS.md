@@ -33,9 +33,10 @@ Before acting on a new idea, check here whether it was already rejected or delib
   are only linked, never copied (rights, and technically not possible).
 - **"You plan for me":** Claude created the 17-week plan; the user only adjusts racket sport day, reminders and
   target time.
-- **Equipment:** bodyweight and a foam roller; **one dumbbell** (mentioned Dec 6 – earlier we assumed no weights).
+- **Equipment:** bodyweight and a foam roller; **one adjustable dumbbell, 3–10 kg** (mentioned Dec 6 – earlier we assumed no weights).
 - **Instagram folder "Dehnenundso" (Dec 6):** the user wanted all saved reels judged. Done with Playwright in a
-  private Chromium profile (the user logged in by hand; profile deleted afterwards): caption + 8 frames per reel,
+  private Chromium profile (the user logged in by hand; profile deleted afterwards). **Never change anything in the user's
+  Instagram** (no unsaving, moving or deleting) – reels only ever become exercises in the app: caption + 8 frames per reel,
   judged against TRAINING_KNOWLEDGE. 12 exercises were imported as the user's own exercises with the reel link
   (`ExerciseLibrary.instagramPicks`, key `exerciseImportInstagramV1`). Rejected: handstand challenge, a life-habits
   carousel, two relaxation positions, a lymph routine with hops; duplicates of existing exercises skipped.
