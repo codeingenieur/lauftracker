@@ -1,13 +1,13 @@
-import SwiftUI
-import SwiftData
 import MapKit
+import SwiftData
+import SwiftUI
 import UIKit
 
 struct RecordView: View {
     @Environment(RunTracker.self) private var tracker
     @Environment(\.modelContext) private var context
     @AppStorage("voiceOff") private var voiceOff = false
-    @AppStorage("targetSeconds") private var targetSeconds = 6900.0   // 1:55:00
+    @AppStorage("targetSeconds") private var targetSeconds = 6900.0  // 1:55:00
 
     @State private var camera: MapCameraPosition = .userLocation(fallback: .automatic)
     @State private var confirmStop = false
@@ -30,7 +30,9 @@ struct RecordView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { voiceOff.toggle() } label: {
+                    Button {
+                        voiceOff.toggle()
+                    } label: {
                         Image(systemName: voiceOff ? "speaker.slash.fill" : "speaker.wave.2.fill")
                     }
                     .accessibilityLabel(voiceOff ? "Sprachansage aus" : "Sprachansage an")
@@ -68,7 +70,7 @@ struct RecordView: View {
         }
     }
 
-    // MARK: Karte
+    // MARK: Map
 
     private var map: some View {
         let segs = segments(of: tracker.points)
@@ -86,7 +88,7 @@ struct RecordView: View {
         .frame(maxHeight: .infinity)
     }
 
-    // MARK: Anzeige
+    // MARK: Display
 
     private var panel: some View {
         VStack(spacing: 16) {
@@ -157,17 +159,37 @@ struct RecordView: View {
     private var controls: some View {
         switch tracker.phase {
         case .idle:
-            Button { tracker.start() } label: { Text("Start").bigButton(.orange) }
-                .disabled(!tracker.isAuthorized)
+            Button {
+                tracker.start()
+            } label: {
+                Text("Start").bigButton(.orange)
+            }
+            .disabled(!tracker.isAuthorized)
         case .running:
             HStack(spacing: 12) {
-                Button { tracker.pause() } label: { Text("Pause").bigButton(.gray) }
-                Button { confirmStop = true } label: { Text("Stopp").bigButton(.red) }
+                Button {
+                    tracker.pause()
+                } label: {
+                    Text("Pause").bigButton(.gray)
+                }
+                Button {
+                    confirmStop = true
+                } label: {
+                    Text("Stopp").bigButton(.red)
+                }
             }
         case .paused:
             HStack(spacing: 12) {
-                Button { tracker.resume() } label: { Text("Weiter").bigButton(.green) }
-                Button { confirmStop = true } label: { Text("Stopp").bigButton(.red) }
+                Button {
+                    tracker.resume()
+                } label: {
+                    Text("Weiter").bigButton(.green)
+                }
+                Button {
+                    confirmStop = true
+                } label: {
+                    Text("Stopp").bigButton(.red)
+                }
             }
         }
     }

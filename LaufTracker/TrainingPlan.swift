@@ -1,6 +1,6 @@
 import Foundation
 
-/// Art einer Trainingseinheit im Plan.
+/// Kind of training session in the plan.
 enum SessionKind: String, Codable, Hashable {
     case easyRun, quality, longRun, test, race, core, stretch, recovery, mobility, tennis
 
@@ -26,7 +26,7 @@ enum SessionKind: String, Codable, Hashable {
     }
 }
 
-/// Eine konkrete Einheit an einem Tag.
+/// A concrete session on a given day.
 struct PlanSession: Identifiable, Hashable {
     let date: Date
     let kind: SessionKind
@@ -38,7 +38,7 @@ struct PlanSession: Identifiable, Hashable {
     var id: String { "\(TrainingPlan.dayKey(date))-\(kind.rawValue)" }
 }
 
-/// Eine Trainingswoche mit Phase und Schwerpunkt.
+/// A training week with phase and focus.
 struct PlanWeek: Identifiable {
     let index: Int
     let start: Date
@@ -50,18 +50,18 @@ struct PlanWeek: Identifiable {
     var end: Date { Calendar.current.date(byAdding: .day, value: 6, to: start) ?? start }
 }
 
-/// Schlägersport (Tennis, Padel …) jede Woche oder alle zwei Wochen; der Plan wird darum herum gelegt.
-/// Gespeichert unter den alten Schlüsseln (`tennisWeekday` …), damit bestehende Einstellungen gültig bleiben.
+/// Racket sport (tennis, padel …) weekly or every other week; the plan is arranged around it.
+/// Stored under the old keys (`tennisWeekday` …) so existing settings stay valid.
 struct RacketSport: Hashable {
-    /// 0 = Montag … 6 = Sonntag, nil = kein Termin
+    /// 0 = Monday … 6 = Sunday, `nil` = no fixed day.
     var weekday: Int?
     var everyOtherWeek = false
-    /// Bei 14-täglich: gespielt wird in Planwochen mit `index % 2 == parity`.
+    /// Biweekly: played in plan weeks where `index % 2 == parity`.
     var parity = 0
     var name = "Tennis"
 
     static let names = ["Tennis", "Padel"]
-    /// Stand 6.12.2026: Padel alle zwei Wochen montags, erster Termin 7.12. (Planwoche 1).
+    /// As of 2026-12-06: padel every other Monday, first session on Dec 7 (plan week 1).
     static let standard = RacketSport(weekday: 0, everyOtherWeek: true, parity: 0, name: "Padel")
 
     enum Key {
@@ -79,20 +79,21 @@ struct RacketSport: Hashable {
     static func load(_ defaults: UserDefaults = .standard) -> RacketSport {
         let s = standard
         let day = defaults.object(forKey: Key.weekday) as? Int ?? (s.weekday ?? -1)
-        return RacketSport(weekday: day >= 0 ? day : nil,
-                           everyOtherWeek: defaults.object(forKey: Key.everyOtherWeek) as? Bool ?? s.everyOtherWeek,
-                           parity: defaults.object(forKey: Key.parity) as? Int ?? s.parity,
-                           name: defaults.string(forKey: Key.name) ?? s.name)
+        return RacketSport(
+            weekday: day >= 0 ? day : nil,
+            everyOtherWeek: defaults.object(forKey: Key.everyOtherWeek) as? Bool ?? s.everyOtherWeek,
+            parity: defaults.object(forKey: Key.parity) as? Int ?? s.parity,
+            name: defaults.string(forKey: Key.name) ?? s.name)
     }
 }
 
-/// Trainingsplan für „Landshut läuft“ (Halbmarathon, 4. April 2027), Start Montag 7. Dezember 2026.
-/// 17 Wochen: Einstieg mit Lauf-Geh-Intervallen, Grundlage, Aufbau, Tapering.
-/// Grundgerüst: Mo Core & Stabi · Di Lauf · Mi frei · Do Lauf · Fr Core & Stabi · Sa Mobilität · So langer Lauf.
-/// Tennis/Padel kommt auf seinen Tag, die verdrängte Einheit rutscht auf Mittwoch.
+/// Training plan for "Landshut läuft" (half marathon, April 4, 2027), starting Monday, December 7, 2026.
+/// 17 weeks: run-walk intro, base, build, taper.
+/// Weekly frame: Mon core & stability · Tue run · Wed off · Thu run · Fri core & stability · Sat mobility · Sun long run.
+/// Tennis/padel goes on its day; the displaced session moves to Wednesday.
 enum TrainingPlan {
 
-    // MARK: Kalender
+    // MARK: Calendar
 
     static let calendar: Calendar = {
         var cal = Calendar(identifier: .gregorian)
@@ -111,7 +112,7 @@ enum TrainingPlan {
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
-    /// 0 = Montag … 6 = Sonntag
+    /// 0 = Monday … 6 = Sunday.
     static func weekdayIndex(_ date: Date) -> Int {
         (calendar.component(.weekday, from: date) + 5) % 7
     }
@@ -127,7 +128,7 @@ enum TrainingPlan {
         max(0, calendar.dateComponents([.day], from: calendar.startOfDay(for: Date()), to: raceDay).day ?? 0)
     }
 
-    // MARK: Wochenvorgaben
+    // MARK: Weekly targets
 
     private struct Item {
         let kind: SessionKind
@@ -146,92 +147,120 @@ enum TrainingPlan {
     }
 
     private static func walkRun(_ detail: String, _ minutes: Int) -> Item {
-        Item(kind: .easyRun, title: "Lauf-Geh-Intervalle", detail: detail + " – ganz locker, im Plaudertempo.", minutes: minutes)
+        Item(
+            kind: .easyRun, title: "Lauf-Geh-Intervalle", detail: detail + " – ganz locker, im Plaudertempo.",
+            minutes: minutes)
     }
     private static func easy(_ minutes: Int, _ extra: String = "") -> Item {
-        Item(kind: .easyRun, title: "Lockerer Lauf",
-             detail: "\(minutes) Minuten im Plaudertempo." + (extra.isEmpty ? "" : " " + extra), minutes: minutes)
+        Item(
+            kind: .easyRun, title: "Lockerer Lauf",
+            detail: "\(minutes) Minuten im Plaudertempo." + (extra.isEmpty ? "" : " " + extra), minutes: minutes)
     }
     private static func long(_ km: Int) -> Item {
-        Item(kind: .longRun, title: "Langer Lauf",
-             detail: "\(km) km ruhig und gleichmäßig. Lieber zu langsam als zu schnell.", minutes: km * 7)
+        Item(
+            kind: .longRun, title: "Langer Lauf",
+            detail: "\(km) km ruhig und gleichmäßig. Lieber zu langsam als zu schnell.", minutes: km * 7)
     }
     private static func quality(_ title: String, _ detail: String, _ minutes: Int) -> Item {
-        Item(kind: .quality, title: title,
-             detail: detail + " Davor 10 Minuten einlaufen, danach 10 Minuten auslaufen.", minutes: minutes)
+        Item(
+            kind: .quality, title: title,
+            detail: detail + " Davor 10 Minuten einlaufen, danach 10 Minuten auslaufen.", minutes: minutes)
     }
 
     private static let specs: [WeekSpec] = [
-        // Einstieg
-        WeekSpec(phase: "Einstieg", focus: "Gewöhnung: Lauf-Geh-Intervalle", light: false,
-                 tue: walkRun("6 × (3 Min. laufen / 1 Min. gehen)", 25),
-                 thu: walkRun("6 × (3 Min. laufen / 1 Min. gehen)", 25),
-                 sun: walkRun("5 × (5 Min. laufen / 1 Min. gehen)", 30)),
-        WeekSpec(phase: "Einstieg", focus: "Laufabschnitte werden länger", light: false,
-                 tue: walkRun("5 × (4 Min. laufen / 1 Min. gehen)", 25),
-                 thu: walkRun("5 × (4 Min. laufen / 1 Min. gehen)", 25),
-                 sun: walkRun("4 × (7 Min. laufen / 1 Min. gehen)", 32)),
-        WeekSpec(phase: "Einstieg", focus: "Weihnachtswoche: dranbleiben, nicht übertreiben", light: false,
-                 tue: walkRun("4 × (6 Min. laufen / 1 Min. gehen)", 28),
-                 thu: walkRun("4 × (6 Min. laufen / 1 Min. gehen)", 28),
-                 sun: walkRun("3 × (10 Min. laufen / 1 Min. gehen)", 33)),
-        WeekSpec(phase: "Einstieg", focus: "Entlastungswoche – Ziel: 30 Minuten am Stück", light: true,
-                 tue: walkRun("3 × (8 Min. laufen / 1 Min. gehen)", 27),
-                 thu: easy(25),
-                 sun: easy(30, "Dein erster Lauf ohne Gehpause!")),
-        // Grundlage
-        WeekSpec(phase: "Grundlage", focus: "Ausdauer aufbauen", light: false,
-                 tue: easy(30), thu: easy(35), sun: long(6)),
-        WeekSpec(phase: "Grundlage", focus: "Erste Intervalle", light: false,
-                 tue: quality("Intervalle", "6 × 400 m zügig (nicht maximal), dazwischen 2 Min. traben.", 40),
-                 thu: easy(35), sun: long(7)),
-        WeekSpec(phase: "Grundlage", focus: "Umfang steigt", light: false,
-                 tue: quality("Intervalle", "8 × 400 m zügig, dazwischen 2 Min. traben.", 45),
-                 thu: easy(40), sun: long(8)),
-        WeekSpec(phase: "Grundlage", focus: "Entlastung + 5-km-Test", light: true,
-                 tue: easy(30),
-                 thu: easy(30, "Am Ende 4 kurze Steigerungsläufe à 80 m."),
-                 sun: Item(kind: .test, title: "5-km-Test",
-                           detail: "10 Min. einlaufen, dann 5 km so schnell, wie du gleichmäßig durchhältst. Die Statistik rechnet daraus deine Halbmarathon-Zeit hoch.",
-                           minutes: 50)),
-        WeekSpec(phase: "Grundlage", focus: "Längere Intervalle", light: false,
-                 tue: quality("Intervalle", "4 × 1000 m zügig, dazwischen 3 Min. traben.", 45),
-                 thu: easy(40), sun: long(10)),
-        WeekSpec(phase: "Grundlage", focus: "Zweistellig beim langen Lauf", light: false,
-                 tue: quality("Intervalle", "5 × 1000 m zügig, dazwischen 3 Min. traben.", 50),
-                 thu: easy(40), sun: long(11)),
-        // Aufbau
-        WeekSpec(phase: "Aufbau", focus: "Tempohärte", light: false,
-                 tue: quality("Tempodauerlauf", "20 Min. zügig am Stück – anstrengend, aber kontrolliert.", 45),
-                 thu: easy(45), sun: long(12)),
-        WeekSpec(phase: "Aufbau", focus: "Entlastungswoche", light: true,
-                 tue: quality("Intervalle", "4 × 1000 m zügig, dazwischen 3 Min. traben.", 45),
-                 thu: easy(35), sun: long(10)),
-        WeekSpec(phase: "Aufbau", focus: "Renntempo + 10-km-Test", light: false,
-                 tue: quality("Renntempo", "3 × 2 km im Renntempo (RACEPACE /km), dazwischen 3 Min. traben.", 50),
-                 thu: easy(45),
-                 sun: Item(kind: .test, title: "10-km-Test",
-                           detail: "10 Min. einlaufen, dann 10 km gleichmäßig schnell – gern bei einem Volkslauf. Danach passen wir das Renntempo an.",
-                           minutes: 75)),
-        WeekSpec(phase: "Aufbau", focus: "Längste Renntempo-Einheit", light: false,
-                 tue: quality("Renntempo", "3 × 3 km im Renntempo (RACEPACE /km), dazwischen 3 Min. traben.", 60),
-                 thu: easy(45), sun: long(15)),
-        WeekSpec(phase: "Aufbau", focus: "Höhepunkt: längster Lauf", light: false,
-                 tue: quality("Tempodauerlauf", "25 Min. zügig am Stück.", 50),
-                 thu: easy(45), sun: long(17)),
+        // Intro
+        WeekSpec(
+            phase: "Einstieg", focus: "Gewöhnung: Lauf-Geh-Intervalle", light: false,
+            tue: walkRun("6 × (3 Min. laufen / 1 Min. gehen)", 25),
+            thu: walkRun("6 × (3 Min. laufen / 1 Min. gehen)", 25),
+            sun: walkRun("5 × (5 Min. laufen / 1 Min. gehen)", 30)),
+        WeekSpec(
+            phase: "Einstieg", focus: "Laufabschnitte werden länger", light: false,
+            tue: walkRun("5 × (4 Min. laufen / 1 Min. gehen)", 25),
+            thu: walkRun("5 × (4 Min. laufen / 1 Min. gehen)", 25),
+            sun: walkRun("4 × (7 Min. laufen / 1 Min. gehen)", 32)),
+        WeekSpec(
+            phase: "Einstieg", focus: "Weihnachtswoche: dranbleiben, nicht übertreiben", light: false,
+            tue: walkRun("4 × (6 Min. laufen / 1 Min. gehen)", 28),
+            thu: walkRun("4 × (6 Min. laufen / 1 Min. gehen)", 28),
+            sun: walkRun("3 × (10 Min. laufen / 1 Min. gehen)", 33)),
+        WeekSpec(
+            phase: "Einstieg", focus: "Entlastungswoche – Ziel: 30 Minuten am Stück", light: true,
+            tue: walkRun("3 × (8 Min. laufen / 1 Min. gehen)", 27),
+            thu: easy(25),
+            sun: easy(30, "Dein erster Lauf ohne Gehpause!")),
+        // Base
+        WeekSpec(
+            phase: "Grundlage", focus: "Ausdauer aufbauen", light: false,
+            tue: easy(30), thu: easy(35), sun: long(6)),
+        WeekSpec(
+            phase: "Grundlage", focus: "Erste Intervalle", light: false,
+            tue: quality("Intervalle", "6 × 400 m zügig (nicht maximal), dazwischen 2 Min. traben.", 40),
+            thu: easy(35), sun: long(7)),
+        WeekSpec(
+            phase: "Grundlage", focus: "Umfang steigt", light: false,
+            tue: quality("Intervalle", "8 × 400 m zügig, dazwischen 2 Min. traben.", 45),
+            thu: easy(40), sun: long(8)),
+        WeekSpec(
+            phase: "Grundlage", focus: "Entlastung + 5-km-Test", light: true,
+            tue: easy(30),
+            thu: easy(30, "Am Ende 4 kurze Steigerungsläufe à 80 m."),
+            sun: Item(
+                kind: .test, title: "5-km-Test",
+                detail:
+                    "10 Min. einlaufen, dann 5 km so schnell, wie du gleichmäßig durchhältst. Die Statistik rechnet daraus deine Halbmarathon-Zeit hoch.",
+                minutes: 50)),
+        WeekSpec(
+            phase: "Grundlage", focus: "Längere Intervalle", light: false,
+            tue: quality("Intervalle", "4 × 1000 m zügig, dazwischen 3 Min. traben.", 45),
+            thu: easy(40), sun: long(10)),
+        WeekSpec(
+            phase: "Grundlage", focus: "Zweistellig beim langen Lauf", light: false,
+            tue: quality("Intervalle", "5 × 1000 m zügig, dazwischen 3 Min. traben.", 50),
+            thu: easy(40), sun: long(11)),
+        // Build
+        WeekSpec(
+            phase: "Aufbau", focus: "Tempohärte", light: false,
+            tue: quality("Tempodauerlauf", "20 Min. zügig am Stück – anstrengend, aber kontrolliert.", 45),
+            thu: easy(45), sun: long(12)),
+        WeekSpec(
+            phase: "Aufbau", focus: "Entlastungswoche", light: true,
+            tue: quality("Intervalle", "4 × 1000 m zügig, dazwischen 3 Min. traben.", 45),
+            thu: easy(35), sun: long(10)),
+        WeekSpec(
+            phase: "Aufbau", focus: "Renntempo + 10-km-Test", light: false,
+            tue: quality("Renntempo", "3 × 2 km im Renntempo (RACEPACE /km), dazwischen 3 Min. traben.", 50),
+            thu: easy(45),
+            sun: Item(
+                kind: .test, title: "10-km-Test",
+                detail:
+                    "10 Min. einlaufen, dann 10 km gleichmäßig schnell – gern bei einem Volkslauf. Danach passen wir das Renntempo an.",
+                minutes: 75)),
+        WeekSpec(
+            phase: "Aufbau", focus: "Längste Renntempo-Einheit", light: false,
+            tue: quality("Renntempo", "3 × 3 km im Renntempo (RACEPACE /km), dazwischen 3 Min. traben.", 60),
+            thu: easy(45), sun: long(15)),
+        WeekSpec(
+            phase: "Aufbau", focus: "Höhepunkt: längster Lauf", light: false,
+            tue: quality("Tempodauerlauf", "25 Min. zügig am Stück.", 50),
+            thu: easy(45), sun: long(17)),
         // Tapering
-        WeekSpec(phase: "Tapering", focus: "Umfang runter, Frische rauf", light: true,
-                 tue: quality("Renntempo", "3 × 2 km im Renntempo (RACEPACE /km), dazwischen 3 Min. traben.", 45),
-                 thu: easy(40), sun: long(13)),
-        WeekSpec(phase: "Rennwoche", focus: "Landshut läuft!", light: true,
-                 tue: quality("Renntempo-Erinnerung", "4 × 1 km im Renntempo (RACEPACE /km), dazwischen 2 Min. traben.", 35),
-                 thu: easy(20, "Am Ende 4 kurze Steigerungsläufe. Danach nur noch ausruhen."),
-                 sun: Item(kind: .race, title: "Landshut läuft – Halbmarathon",
-                           detail: "Start vor dem Rathaus in der Altstadt. Ziel-Pace RACEPACE /km – die ersten 5 km bewusst ruhig, ab km 15 darfst du zulegen. Viel Erfolg!",
-                           minutes: 120)),
+        WeekSpec(
+            phase: "Tapering", focus: "Umfang runter, Frische rauf", light: true,
+            tue: quality("Renntempo", "3 × 2 km im Renntempo (RACEPACE /km), dazwischen 3 Min. traben.", 45),
+            thu: easy(40), sun: long(13)),
+        WeekSpec(
+            phase: "Rennwoche", focus: "Landshut läuft!", light: true,
+            tue: quality("Renntempo-Erinnerung", "4 × 1 km im Renntempo (RACEPACE /km), dazwischen 2 Min. traben.", 35),
+            thu: easy(20, "Am Ende 4 kurze Steigerungsläufe. Danach nur noch ausruhen."),
+            sun: Item(
+                kind: .race, title: "Landshut läuft – Halbmarathon",
+                detail:
+                    "Start vor dem Rathaus in der Altstadt. Ziel-Pace RACEPACE /km – die ersten 5 km bewusst ruhig, ab km 15 darfst du zulegen. Viel Erfolg!",
+                minutes: 120)),
     ]
 
-    // MARK: Plan erzeugen
+    // MARK: Plan generation
 
     static var weekCount: Int { specs.count }
 
@@ -245,7 +274,7 @@ enum TrainingPlan {
         return week(index: index, sport: sport, racePace: racePace).sessions.filter { dayKey($0.date) == key }
     }
 
-    /// Datum eines Wochentags (0 = Mo) in einer Planwoche.
+    /// Date of a weekday (0 = Monday) in a plan week.
     static func date(week: Int, weekday: Int) -> Date {
         calendar.date(byAdding: .day, value: 7 * week + weekday, to: start) ?? start
     }
@@ -260,41 +289,54 @@ enum TrainingPlan {
         slots[1] = spec.tue
         slots[3] = spec.thu
         slots[4] = isRaceWeek ? nil : coreItem(spec)
-        slots[5] = isRaceWeek ? nil : Item(kind: .mobility, title: "Mobilität & Faszienrolle",
-                                           detail: "Ganz entspannt: ausrollen und Beweglichkeit für Hüfte, Waden und Rücken.", minutes: 20)
+        slots[5] =
+            isRaceWeek
+            ? nil
+            : Item(
+                kind: .mobility, title: "Mobilität & Faszienrolle",
+                detail: "Ganz entspannt: ausrollen und Beweglichkeit für Hüfte, Waden und Rücken.", minutes: 20)
         slots[6] = spec.sun
 
-        // Rennwoche: ab Freitag kein Schlägersport, und montags auch nicht (sonst Renntempo am Tag danach).
+        // Race week: no racket sport from Friday, and not on Monday either (race pace would follow the next day).
         if sport.plays(inWeek: w), let t = sport.weekday, !(isRaceWeek && (t >= 4 || t == 0)) {
-            let tennis = Item(kind: .tennis, title: sport.name,
-                              detail: "Zählt als intensive Einheit – am Tag danach nur locker.", minutes: 90)
+            let tennis = Item(
+                kind: .tennis, title: sport.name,
+                detail: "Zählt als intensive Einheit – am Tag danach nur locker.", minutes: 90)
             if t == 6 {
-                // Sonntags Tennis: langer Lauf auf Samstag, Mobilität auf Mittwoch
+                // Racket sport on Sunday: long run moves to Saturday, mobility to Wednesday.
                 if slots[2] == nil { slots[2] = slots[5] }
                 slots[5] = slots[6]
                 slots[6] = tennis
             } else {
                 if t != 2, let displaced = slots[t], slots[2] == nil { slots[2] = displaced }
                 slots[t] = tennis
-                // Montags gespielt: Intervalle/Tempo nicht am Dienstag, sondern mit dem lockeren Lauf am Donnerstag tauschen.
+                // Played on Monday: swap Tuesday's intervals/tempo with Thursday's easy run.
                 if t == 0, slots[1]?.kind == .quality, slots[3]?.kind == .easyRun { slots.swapAt(1, 3) }
             }
         }
 
         var sessions: [PlanSession] = []
         for (offset, slot) in slots.enumerated() {
-            guard let item = slot, let day = calendar.date(byAdding: .day, value: offset, to: weekStart) else { continue }
-            sessions.append(PlanSession(date: day, kind: item.kind, title: item.title,
-                                        detail: item.detail.replacingOccurrences(of: "RACEPACE", with: racePace),
-                                        minutes: item.minutes, week: w))
+            guard let item = slot, let day = calendar.date(byAdding: .day, value: offset, to: weekStart) else {
+                continue
+            }
+            sessions.append(
+                PlanSession(
+                    date: day, kind: item.kind, title: item.title,
+                    detail: item.detail.replacingOccurrences(of: "RACEPACE", with: racePace),
+                    minutes: item.minutes, week: w))
             if item.kind == .longRun || item.kind == .test {
-                sessions.append(PlanSession(date: day, kind: .recovery, title: "Ausrollen & Dehnen",
-                                            detail: "Nach dem langen Lauf: erst mit der Faszienrolle ausrollen, dann ruhig dehnen.",
-                                            minutes: 15, week: w))
+                sessions.append(
+                    PlanSession(
+                        date: day, kind: .recovery, title: "Ausrollen & Dehnen",
+                        detail: "Nach dem langen Lauf: erst mit der Faszienrolle ausrollen, dann ruhig dehnen.",
+                        minutes: 15, week: w))
             } else if item.kind.isRun && item.kind != .race {
-                sessions.append(PlanSession(date: day, kind: .stretch, title: "Dehnen nach dem Lauf",
-                                            detail: "Direkt nach dem Auslaufen, jede Dehnung ruhig halten, nicht wippen.",
-                                            minutes: 10, week: w))
+                sessions.append(
+                    PlanSession(
+                        date: day, kind: .stretch, title: "Dehnen nach dem Lauf",
+                        detail: "Direkt nach dem Auslaufen, jede Dehnung ruhig halten, nicht wippen.",
+                        minutes: 10, week: w))
             }
         }
         return PlanWeek(index: w, start: weekStart, phase: spec.phase, focus: spec.focus, sessions: sessions)
@@ -304,19 +346,22 @@ enum TrainingPlan {
         let detail: String
         switch spec.phase {
         case "Einstieg": detail = "Grundübungen sauber lernen – langsam und kontrolliert, Bauch fest."
-        case "Grundlage": detail = "Jetzt mit schwereren Varianten auf einem Bein – stärkt Hüfte und Beine, schützt Knie und Schienbeine."
-        case "Aufbau": detail = "Langsamer werden: 3 Sekunden absenken, kurz halten. Haltezeiten um 10 Sekunden verlängern."
+        case "Grundlage":
+            detail =
+                "Jetzt mit schwereren Varianten auf einem Bein – stärkt Hüfte und Beine, schützt Knie und Schienbeine."
+        case "Aufbau":
+            detail = "Langsamer werden: 3 Sekunden absenken, kurz halten. Haltezeiten um 10 Sekunden verlängern."
         default: detail = "Nur noch locker, keine neuen Übungen."
         }
         return Item(kind: .core, title: "Core & Stabi", detail: detail, minutes: spec.light ? 15 : 20)
     }
 
-    // MARK: Übungen für eine Einheit
+    // MARK: Exercises for a session
 
-    /// Wählt die Übungen einer Core-, Dehn- oder Mobilitätseinheit aus. Eigene Übungen kommen zuerst
-    /// und rotieren wochenweise mit den eingebauten, damit es abwechslungsreich bleibt.
+    /// Picks the exercises for a core, stretching or mobility session. The user's own exercises come first
+    /// and rotate weekly with the built-in ones to keep things varied.
     static func exercises(for session: PlanSession, from all: [Exercise]) -> [Exercise] {
-        // Ab der Grundlagenphase (Woche 5) ersetzen die schwereren Varianten ihre leichtere Übung.
+        // From the base phase (week 5) the harder variants replace their easier exercise.
         let maxLevel = session.week >= 4 ? 2 : 1
         func list(_ category: ExerciseCategory) -> [Exercise] {
             var items = all.filter { $0.category == category && $0.level <= maxLevel }
@@ -326,7 +371,7 @@ enum TrainingPlan {
                 ($0.isBuiltIn ? 1 : 0, $0.sortIndex, $0.createdAt) < ($1.isBuiltIn ? 1 : 0, $1.sortIndex, $1.createdAt)
             }
         }
-        /// Bis zur Hälfte der Plätze gehen an eigene Übungen, der Rest rotiert durch die eingebauten.
+        /// Up to half of the slots go to the user's own exercises; the rest rotate through the built-in ones.
         func choose(_ category: ExerciseCategory, _ count: Int, _ seed: Int) -> [Exercise] {
             let all = list(category)
             let own = all.filter { !$0.isBuiltIn }
@@ -334,7 +379,7 @@ enum TrainingPlan {
             let ownPart = pick(own, min(own.count, (count + 1) / 2), seed)
             return ownPart + pick(builtIn, count - ownPart.count, seed)
         }
-        // Montag und Freitag bekommen unterschiedliche Übungen
+        // Monday and Friday get different exercises.
         let seed = session.week * 2 + (weekdayIndex(session.date) >= 3 ? 1 : 0)
         switch session.kind {
         case .core:
@@ -342,7 +387,7 @@ enum TrainingPlan {
         case .stretch:
             return choose(.dehnen, 4, seed)
         case .recovery:
-            // Samstag und Sonntag rollen im Wechsel unterschiedliche Körperpartien
+            // Saturday and Sunday alternate between different body areas for rolling.
             return choose(.faszien, 2, session.week) + choose(.dehnen, 3, session.week)
         case .mobility:
             return list(.mobility) + choose(.faszien, 2, session.week + 1) + choose(.dehnen, 2, session.week)

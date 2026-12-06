@@ -1,7 +1,7 @@
 import Foundation
 
-/// Gemeinsamer Speicher von App und Teilen-Erweiterung (App Group).
-/// Die Erweiterung legt geteilte Übungen hier ab, die App übernimmt sie beim nächsten Öffnen.
+/// Storage shared by the app and the share extension (app group).
+/// The extension drops shared exercises here; the app imports them on its next launch.
 struct PendingShare: Codable, Identifiable {
     var id: UUID = UUID()
     var url: String
@@ -15,7 +15,7 @@ enum SharedStore {
     static let groupID = "group.de.tobias.lauftracker"
     private static let key = "pendingShares"
 
-    /// Kategorien als (Rohwert, Anzeigename) – identisch zu ExerciseCategory in der App.
+    /// Categories as (raw value, display name) – must match `ExerciseCategory` in the app.
     static let categories: [(id: String, title: String)] = [
         ("core", "Core"), ("stabi", "Stabilität"), ("dehnen", "Dehnen"), ("mobility", "Mobilität"),
         ("faszien", "Faszienrolle"),

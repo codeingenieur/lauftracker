@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Eine Körperhaltung als Strichfigur. Koordinatensystem: x 0…100 (Blick nach rechts), y 0…70 nach unten, Boden bei y = 64.
-/// Gelenke: head, neck, hip, mid (optional, Krümmung der Wirbelsäule) sowie e/h/k/f/t (Ellbogen, Hand, Knie, Knöchel, Zehen)
-/// mit Suffix N (nahe Seite, kräftig) oder F (ferne Seite, blasser). Optional: roll = Mittelpunkt der Faszienrolle.
+/// A body pose as a stick figure. Coordinates: x 0…100 (facing right), y 0…70 downwards, floor at y = 64.
+/// Joints: head, neck, hip, mid (optional, spine curvature) and e/h/k/f/t (elbow, hand, knee, ankle, toes)
+/// with suffix N (near side, strong) or F (far side, faded). Optional: roll = center of the foam roller.
 struct Pose {
     let points: [String: CGPoint]
 
@@ -21,7 +21,7 @@ struct Pose {
 }
 
 extension SketchKind {
-    /// Schlägt anhand des Titels eine passende Skizze vor (für geteilte Übungen).
+    /// Suggests a matching sketch based on the title (for shared exercises).
     static func suggest(for title: String) -> SketchKind? {
         let t = title.lowercased()
         let isStretch = t.contains("dehn") || t.contains("stretch")
@@ -67,7 +67,7 @@ extension SketchKind {
     }
 }
 
-/// Zeichnet eine Übung als Strichfigur: Start- und (falls vorhanden) Endposition mit Pfeil dazwischen.
+/// Draws an exercise as a stick figure: start and (if present) end pose with an arrow in between.
 struct ExerciseSketchView: View {
     let kind: SketchKind
     var showsEnd: Bool = true
@@ -85,8 +85,9 @@ struct ExerciseSketchView: View {
                 CGPoint(x: originX + (p.x + dx) * scale, y: originY + p.y * scale)
             }
             func stroke(_ path: Path, _ color: Color, _ width: CGFloat) {
-                ctx.stroke(path, with: .color(color),
-                           style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+                ctx.stroke(
+                    path, with: .color(color),
+                    style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
             }
             func segment(_ pose: Pose, _ a: String, _ b: String, _ dx: CGFloat, _ color: Color, _ width: CGFloat) {
                 guard let pa = pose[a], let pb = pose[b] else { return }
@@ -121,8 +122,9 @@ struct ExerciseSketchView: View {
                 if let head = pose["head"] {
                     let c = point(head, dx)
                     let r = 4.3 * scale
-                    ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)),
-                             with: .color(near))
+                    ctx.fill(
+                        Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)),
+                        with: .color(near))
                 }
                 if let roll = pose["roll"] {
                     let c = point(roll, dx)

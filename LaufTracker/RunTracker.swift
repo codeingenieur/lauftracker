@@ -1,19 +1,19 @@
-import Foundation
-import CoreLocation
-import Observation
 import AVFoundation
+import CoreLocation
+import Foundation
+import Observation
 
-/// Zeichnet einen Lauf per GPS auf (iOS 17 CLLocationUpdate-API, läuft auch im Hintergrund).
+/// Records a run via GPS (iOS 17 `CLLocationUpdate` API, also works in the background).
 @MainActor
 @Observable
 final class RunTracker {
     enum Phase { case idle, running, paused }
 
-    // MARK: Live-Werte für die UI
+    // MARK: Live values for the UI
     private(set) var phase: Phase = .idle
-    private(set) var distance: Double = 0            // Meter
-    private(set) var elapsed: TimeInterval = 0       // Sekunden ohne Pausen
-    private(set) var currentPace: Double?            // s/km, gleitend über ~30 s
+    private(set) var distance: Double = 0  // meters
+    private(set) var elapsed: TimeInterval = 0  // seconds excluding pauses
+    private(set) var currentPace: Double?  // s/km, rolling over ~30 s
     private(set) var points: [RoutePoint] = []
     private(set) var splits: [Double] = []
     private(set) var accuracy: Double?
@@ -23,7 +23,7 @@ final class RunTracker {
         authorization == .authorizedWhenInUse || authorization == .authorizedAlways
     }
 
-    // MARK: Intern
+    // MARK: Internal
     @ObservationIgnored private let manager = CLLocationManager()
     @ObservationIgnored private var gpsTask: Task<Void, Never>?
     @ObservationIgnored private var background: CLBackgroundActivitySession?
@@ -37,9 +37,9 @@ final class RunTracker {
     @ObservationIgnored private var window: [(t: TimeInterval, d: Double)] = []
     @ObservationIgnored private let speech = AVSpeechSynthesizer()
 
-    // MARK: Lebenszyklus
+    // MARK: Lifecycle
 
-    /// Beim Öffnen des Lauf-Tabs: Berechtigung anfragen und GPS vorwärmen.
+    /// Called when the run tab opens: requests permission and warms up GPS.
     func prepare() {
         authorization = manager.authorizationStatus
         if authorization == .notDetermined {
@@ -48,7 +48,7 @@ final class RunTracker {
         if isAuthorized { startGPS() }
     }
 
-    /// Wird jede Sekunde von der UI aufgerufen.
+    /// Called by the UI once per second.
     func refresh() {
         let status = manager.authorizationStatus
         if status != authorization { authorization = status }
@@ -56,7 +56,7 @@ final class RunTracker {
         guard phase == .running else { return }
         updateElapsed()
         if let lastT = window.last?.t, elapsed - lastT > 10 {
-            currentPace = nil   // steht gerade
+            currentPace = nil  // standing still
         }
     }
 
@@ -82,15 +82,16 @@ final class RunTracker {
     func resume() {
         guard phase == .paused else { return }
         segment += 1
-        lastLocation = nil      // keine Distanz über die Pause hinweg
+        lastLocation = nil  // no distance across the pause
         runningSince = Date()
         phase = .running
     }
 
-    /// Beendet den Lauf. Gibt nil zurück, wenn er zu kurz zum Speichern war.
+    /// Finishes the run. Returns `nil` if it was too short to save.
     func finish() -> Run? {
         if phase == .running { updateElapsed() }
-        let run = distance >= 50
+        let run =
+            distance >= 50
             ? Run(date: startDate, distance: distance, duration: elapsed, route: points, splits: splits)
             : nil
         reset()
@@ -118,27 +119,30 @@ final class RunTracker {
     private func handle(_ loc: CLLocation) {
         accuracy = loc.horizontalAccuracy
         guard phase == .running else { return }
-        // Ungenaue oder veraltete Punkte verwerfen
+        // Drop inaccurate or stale points.
         guard loc.horizontalAccuracy >= 0, loc.horizontalAccuracy <= 25,
-              abs(loc.timestamp.timeIntervalSinceNow) < 10 else { return }
+            abs(loc.timestamp.timeIntervalSinceNow) < 10
+        else { return }
 
         updateElapsed()
         if let last = lastLocation {
             let d = loc.distance(from: last)
             let dt = loc.timestamp.timeIntervalSince(last.timestamp)
             guard dt > 0 else { return }
-            if d / dt > 10 { return }   // > 36 km/h: GPS-Sprung
-            if d < 3 { return }         // Rauschen im Stand
+            if d / dt > 10 { return }  // > 36 km/h: GPS jump
+            if d < 3 { return }  // noise while standing
             distance += d
         }
         lastLocation = loc
-        points.append(RoutePoint(lat: loc.coordinate.latitude,
-                                 lon: loc.coordinate.longitude,
-                                 alt: loc.altitude,
-                                 time: loc.timestamp,
-                                 seg: segment))
+        points.append(
+            RoutePoint(
+                lat: loc.coordinate.latitude,
+                lon: loc.coordinate.longitude,
+                alt: loc.altitude,
+                time: loc.timestamp,
+                seg: segment))
 
-        // Aktuelle Pace über die letzten 30 Sekunden
+        // Current pace over the last 30 seconds.
         let now = elapsed
         window.append((now, distance))
         window.removeAll { now - $0.t > 30 }
@@ -158,25 +162,27 @@ final class RunTracker {
         }
     }
 
-    // MARK: Sprachansage
+    // MARK: Voice announcements
 
     private func announce(km: Int, split: TimeInterval) {
         guard !UserDefaults.standard.bool(forKey: "voiceOff") else { return }
         let avg = elapsed / (distance / 1000)
-        let text = "\(km) Kilometer. Zeit \(Fmt.spoken(elapsed)). "
+        let text =
+            "\(km) Kilometer. Zeit \(Fmt.spoken(elapsed)). "
             + "Letzter Kilometer \(Fmt.spokenPace(split)). "
             + "Durchschnitt \(Fmt.spokenPace(avg))."
 
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .voicePrompt,
-                                 options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
+        try? session.setCategory(
+            .playback, mode: .voicePrompt,
+            options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
         try? session.setActive(true)
 
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(language: "de-DE")
         speech.speak(utterance)
 
-        // Musik nach der Ansage wieder laut machen
+        // Restore music volume after the announcement.
         Task {
             try? await Task.sleep(for: .seconds(10))
             if !self.speech.isSpeaking {
@@ -185,7 +191,7 @@ final class RunTracker {
         }
     }
 
-    // MARK: Helfer
+    // MARK: Helpers
 
     private func updateElapsed() {
         if let since = runningSince {

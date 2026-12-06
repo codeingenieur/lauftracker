@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Kompilier-Check ohne iPhone und ohne Signierung: baut LaufTracker für den iOS-Simulator.
-# Aufruf: scripts/build-sim.sh
+# Compile check without an iPhone and without signing: builds LaufTracker for the iOS Simulator.
+# Usage: scripts/build-sim.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -13,4 +13,4 @@ xcodebuild \
   -quiet \
   build
 
-echo "✅ Simulator-Build erfolgreich"
+echo "✅ Simulator build succeeded"

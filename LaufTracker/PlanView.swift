@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 extension SessionKind {
     var tint: Color {
@@ -28,8 +28,9 @@ struct PlanView: View {
     @State private var showPast = false
 
     private var sport: RacketSport {
-        RacketSport(weekday: tennisWeekday >= 0 ? tennisWeekday : nil,
-                    everyOtherWeek: everyOtherWeek, parity: weekParity, name: sportName)
+        RacketSport(
+            weekday: tennisWeekday >= 0 ? tennisWeekday : nil,
+            everyOtherWeek: everyOtherWeek, parity: weekParity, name: sportName)
     }
     private var racePace: String { Fmt.pace(targetSeconds / 21.0975) }
     private var currentWeek: Int? { TrainingPlan.weekIndex(for: Date()) }
@@ -52,10 +53,11 @@ struct PlanView: View {
                     Section {
                         ForEach(week.sessions) { session in
                             NavigationLink(value: session) {
-                                SessionRow(session: session,
-                                           done: isDone(session, doneKeys, runDays),
-                                           showsDay: true,
-                                           onToggle: { toggle(session) })
+                                SessionRow(
+                                    session: session,
+                                    done: isDone(session, doneKeys, runDays),
+                                    showsDay: true,
+                                    onToggle: { toggle(session) })
                             }
                         }
                     } header: {
@@ -65,14 +67,19 @@ struct PlanView: View {
             }
             .navigationTitle("Plan")
             .navigationDestination(for: PlanSession.self) { session in
-                SessionDetailView(session: session,
-                                  done: isDone(session, doneKeys, runDays),
-                                  onToggle: { toggle(session) })
+                SessionDetailView(
+                    session: session,
+                    done: isDone(session, doneKeys, runDays),
+                    onToggle: { toggle(session) })
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showSettings = true } label: { Image(systemName: "gearshape") }
-                        .accessibilityLabel("Plan-Einstellungen")
+                    Button {
+                        showSettings = true
+                    } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel("Plan-Einstellungen")
                 }
             }
             .sheet(isPresented: $showSettings) { PlanSettingsView() }
@@ -85,17 +92,19 @@ struct PlanView: View {
         let today = weeks.flatMap(\.sessions).filter { TrainingPlan.dayKey($0.date) == todayKey }
         Section {
             if Date() < TrainingPlan.start {
-                Label("Der Plan startet am Montag, 7. Dezember. Bis dahin: locker bleiben und die Übungen ausprobieren.",
-                      systemImage: "calendar.badge.clock")
+                Label(
+                    "Der Plan startet am Montag, 7. Dezember. Bis dahin: locker bleiben und die Übungen ausprobieren.",
+                    systemImage: "calendar.badge.clock")
             } else if today.isEmpty {
                 Label("Ruhetag – Erholung gehört zum Training.", systemImage: "bed.double")
             } else {
                 ForEach(today) { session in
                     NavigationLink(value: session) {
-                        SessionRow(session: session,
-                                   done: isDone(session, doneKeys, runDays),
-                                   showsDay: false,
-                                   onToggle: { toggle(session) })
+                        SessionRow(
+                            session: session,
+                            done: isDone(session, doneKeys, runDays),
+                            showsDay: false,
+                            onToggle: { toggle(session) })
                     }
                 }
             }
@@ -110,7 +119,7 @@ struct PlanView: View {
         if doneKeys.contains(session.id) { return true }
         let day = TrainingPlan.dayKey(session.date)
         if session.kind.isRun && runDays.contains(day) { return true }
-        // Watch-Trainings aus Apple Health haken automatisch ab
+        // Watch workouts from Apple Health tick sessions off automatically.
         let watch = health.doneDayKeys
         switch session.kind {
         case let k where k.isRun: return watch.contains("\(day)-run")
@@ -146,9 +155,11 @@ struct WeekHeader: View {
                         .foregroundStyle(.white)
                 }
             }
-            Text("\(week.start.formatted(.dateTime.day().month(.abbreviated))) – \(week.end.formatted(.dateTime.day().month(.abbreviated))) · \(week.focus)")
-                .textCase(nil)
-                .font(.caption)
+            Text(
+                "\(week.start.formatted(.dateTime.day().month(.abbreviated))) – \(week.end.formatted(.dateTime.day().month(.abbreviated))) · \(week.focus)"
+            )
+            .textCase(nil)
+            .font(.caption)
         }
     }
 }
@@ -215,9 +226,12 @@ struct SessionDetailView: View {
                     Label(session.title, systemImage: session.kind.icon)
                         .font(.title3.bold())
                         .foregroundStyle(session.kind.tint)
-                    Text(session.date.formatted(.dateTime.weekday(.wide).day().month(.wide)) + " · \(session.minutes) Minuten")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    Text(
+                        session.date.formatted(.dateTime.weekday(.wide).day().month(.wide))
+                            + " · \(session.minutes) Minuten"
+                    )
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
                     Text(session.detail)
                 }
                 .padding(.vertical, 4)
@@ -225,9 +239,11 @@ struct SessionDetailView: View {
 
             if session.kind.isRun {
                 Section {
-                    Label("Starte die Aufzeichnung im Tab „Laufen“. Sobald an diesem Tag ein Lauf gespeichert ist, wird die Einheit automatisch abgehakt.",
-                          systemImage: "location.fill")
-                        .font(.subheadline)
+                    Label(
+                        "Starte die Aufzeichnung im Tab „Laufen“. Sobald an diesem Tag ein Lauf gespeichert ist, wird die Einheit automatisch abgehakt.",
+                        systemImage: "location.fill"
+                    )
+                    .font(.subheadline)
                 }
             }
 
@@ -250,8 +266,9 @@ struct SessionDetailView: View {
 
             Section {
                 Button(action: onToggle) {
-                    Label(done ? "Als offen markieren" : "Als erledigt markieren",
-                          systemImage: done ? "arrow.uturn.backward.circle" : "checkmark.circle.fill")
+                    Label(
+                        done ? "Als offen markieren" : "Als erledigt markieren",
+                        systemImage: done ? "arrow.uturn.backward.circle" : "checkmark.circle.fill")
                 }
             }
         }
@@ -291,9 +308,11 @@ struct PlanSettingsView: View {
                         if everyOtherWeek {
                             Picker("Nächster Termin", selection: $weekParity) {
                                 ForEach(nextWeeks, id: \.self) { week in
-                                    Text(TrainingPlan.date(week: week, weekday: tennisWeekday),
-                                         format: .dateTime.weekday(.abbreviated).day().month())
-                                        .tag(week % 2)
+                                    Text(
+                                        TrainingPlan.date(week: week, weekday: tennisWeekday),
+                                        format: .dateTime.weekday(.abbreviated).day().month()
+                                    )
+                                    .tag(week % 2)
                                 }
                             }
                         }
@@ -311,7 +330,9 @@ struct PlanSettingsView: View {
                     }
                 } footer: {
                     if denied {
-                        Text("Mitteilungen sind für LaufTracker ausgeschaltet. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen.")
+                        Text(
+                            "Mitteilungen sind für LaufTracker ausgeschaltet. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen."
+                        )
                     } else {
                         Text("Erinnert dich an Trainingstagen an die Einheiten des Tages.")
                     }
@@ -346,11 +367,12 @@ struct PlanSettingsView: View {
     }
 
     private var sport: RacketSport {
-        RacketSport(weekday: tennisWeekday >= 0 ? tennisWeekday : nil,
-                    everyOtherWeek: everyOtherWeek, parity: weekParity, name: sportName)
+        RacketSport(
+            weekday: tennisWeekday >= 0 ? tennisWeekday : nil,
+            everyOtherWeek: everyOtherWeek, parity: weekParity, name: sportName)
     }
 
-    /// Die nächsten zwei Planwochen, in denen der gewählte Tag noch bevorsteht – zur Wahl des 14-Tage-Rhythmus.
+    /// The next two plan weeks in which the chosen weekday is still ahead – to pick the biweekly rhythm.
     private var nextWeeks: [Int] {
         let today = TrainingPlan.calendar.startOfDay(for: Date())
         var week = TrainingPlan.weekIndex(for: today) ?? 0
@@ -361,8 +383,9 @@ struct PlanSettingsView: View {
     private var reminderTime: Binding<Date> {
         Binding(
             get: {
-                Calendar.current.date(bySettingHour: reminderMinutes / 60, minute: reminderMinutes % 60,
-                                      second: 0, of: Date()) ?? Date()
+                Calendar.current.date(
+                    bySettingHour: reminderMinutes / 60, minute: reminderMinutes % 60,
+                    second: 0, of: Date()) ?? Date()
             },
             set: { date in
                 let parts = Calendar.current.dateComponents([.hour, .minute], from: date)

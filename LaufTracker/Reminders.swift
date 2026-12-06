@@ -1,8 +1,8 @@
 import Foundation
 import UserNotifications
 
-/// Tägliche Erinnerung an die Einheiten aus dem Plan (lokale Mitteilungen, kein Server nötig).
-/// Es werden immer die nächsten 30 Tage eingeplant; beim Öffnen der App wird nachgefüllt.
+/// Daily reminders for plan sessions (local notifications, no server needed).
+/// Always schedules the next 30 days; opening the app tops them up.
 enum Reminders {
     private static let prefix = "plan-"
 

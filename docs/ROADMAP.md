@@ -1,24 +1,24 @@
-# Roadmap & Ideen
+# Roadmap & ideas
 
-## Jetzt
-- [x] Erster Xcode-Build von Plan/Übungen/Teilen-Erweiterung – grün ohne Fehler (6.12.2026)
-- [x] Auf dem iPhone installiert, App Group mit kostenlosem Team ok
-- [ ] Mit dem Nutzer testen: Plan-Tab, Übungen-Tab, Teilen aus Instagram/YouTube, Erinnerungen
-- [x] Tennistag geklärt: Padel alle zwei Wochen montags ab 7.12. – als Standard eingebaut, 14-täglicher Rhythmus neu
-- [ ] Nach den Tests (5 km 31.1., 10 km 7.3.) Zielzeit gemeinsam anpassen
-- [x] App-Icon „21,1“ (6.12.2026)
-- [x] Apple-Watch-Daten über HealthKit (6.12.2026) – nach dem ersten Padel mit dem Nutzer prüfen
-- [ ] Idee: Läufe direkt auf der Watch starten / App-Läufe nach Health schreiben
+## Now
+- [x] First Xcode build of plan/exercises/share extension – green without errors (2026-12-06)
+- [x] Installed on the iPhone, app group works with the free team
+- [ ] Test with the user: plan tab, exercises tab, sharing from Instagram/YouTube, reminders
+- [x] Racket sport day settled: padel every other Monday from Dec 7 – built in as default, new biweekly rhythm
+- [ ] After the tests (5 km Jan 31, 10 km Mar 7) adjust the target time together
+- [x] App icon "21,1" (2026-12-06)
+- [x] Apple Watch data via HealthKit (2026-12-06) – review with the user after the first padel session
+- [x] Repo in English, swift-format and PEP 8 (2026-12-06)
 
-## Danach (vom Nutzer noch nicht entschieden – erst fragen)
-- Geführter Workout-Modus für Core-Tage: Übung für Übung mit Timer/Countdown und Ansage
-- Läufe in Apple Health schreiben (HealthKit)
-- Live Activity auf dem Sperrbildschirm während des Laufs
-- Ergebnis von 5-km-/10-km-Test automatisch erkennen und Zielzeit vorschlagen
-- Verlauf: Wochenkilometer gegen Plan vergleichen
+## Later (not decided by the user yet – ask first)
+- Start runs directly on the watch, or write app runs to Apple Health
+- Guided workout mode for core days: exercise by exercise with timer/countdown and voice
+- Live Activity on the lock screen during a run
+- Detect 5 km/10 km test results automatically and suggest a target time
+- History: compare weekly kilometers against the plan
 
-## Erledigt
-- v1: GPS-Tracking, Pace, Kilometer-Splits mit Sprachansage, Verlauf, Statistik mit Countdown
-- v2: Trainingsplan (17 Wochen), Übungsbibliothek mit Skizzen, Teilen-Erweiterung, Erinnerungen
-- v3: Eigengewicht-Stufen ab Woche 5, Faszienrolle, Schienbeinheben
-- Umzug ins Git-Repo mit Build-/Install-Skripten und Skizzen-Werkzeugen
+## Done
+- v1: GPS tracking, pace, kilometer splits with voice announcements, history, stats with countdown
+- v2: training plan (17 weeks), exercise library with sketches, share extension, reminders
+- v3: bodyweight progressions from week 5, foam roller, tibialis raises
+- Moved into the git repo with build/install scripts and sketch tools

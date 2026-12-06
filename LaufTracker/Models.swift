@@ -1,9 +1,9 @@
+import CoreLocation
 import Foundation
 import SwiftData
-import CoreLocation
 
-/// Ein GPS-Punkt der Strecke. `seg` zählt hoch, wenn nach einer Pause weitergelaufen wird,
-/// damit die Karte keine Linie über die Pause zieht.
+/// One GPS point of the route. `seg` increments when the run resumes after a pause,
+/// so the map does not draw a line across the pause.
 struct RoutePoint: Codable {
     var lat: Double
     var lon: Double
@@ -15,11 +15,11 @@ struct RoutePoint: Codable {
 @Model
 final class Run {
     var date: Date = Date()
-    /// Meter
+    /// Meters.
     var distance: Double = 0
-    /// Sekunden in Bewegung (ohne Pausen)
+    /// Seconds in motion (excluding pauses).
     var duration: Double = 0
-    /// Sekunden pro vollem Kilometer
+    /// Seconds per full kilometer.
     var splits: [Double] = []
     @Attribute(.externalStorage) var routeData: Data = Data()
 
@@ -35,13 +35,13 @@ final class Run {
         (try? JSONDecoder().decode([RoutePoint].self, from: routeData)) ?? []
     }
 
-    /// Sekunden pro Kilometer
+    /// Seconds per kilometer.
     var pace: Double {
         distance > 0 ? duration / (distance / 1000) : 0
     }
 }
 
-// MARK: - Übungen
+// MARK: - Exercises
 
 enum ExerciseCategory: String, Codable, CaseIterable, Identifiable {
     case core, stabi, dehnen, mobility, faszien
@@ -73,26 +73,28 @@ enum ExerciseCategory: String, Codable, CaseIterable, Identifiable {
 final class Exercise {
     var title: String = ""
     var categoryRaw: String = ExerciseCategory.core.rawValue
-    /// z. B. „3 × 30 s“ oder „3 × 12 je Seite“
+    /// E.g. "3 × 30 s" or "3 × 12 je Seite" (shown in the UI, so German).
     var dosage: String = ""
-    /// Beschreibung der Ausführung
+    /// How to perform the exercise.
     var details: String = ""
     var sketchRaw: String = ""
-    /// Link zum Original (Instagram, YouTube …)
+    /// Link to the original (Instagram, YouTube …).
     var sourceURLString: String = ""
     var isBuiltIn: Bool = false
-    /// Frisch über den Teilen-Button importiert und noch nicht angesehen
+    /// Freshly imported via the share button and not viewed yet.
     var isNew: Bool = false
     var sortIndex: Int = 1000
     var createdAt: Date = Date()
-    /// 1 = Basis, 2 = schwerere Variante (kommt ab der Grundlagenphase in den Plan)
+    /// 1 = basic, 2 = harder variant (enters the plan in the base phase).
     var level: Int = 1
-    /// Titel der leichteren Übung, die diese Variante ab Stufe 2 im Plan ersetzt
+    /// Title of the easier exercise this variant replaces in the plan from level 2 on.
     var replacesTitle: String = ""
 
-    init(title: String, category: ExerciseCategory, dosage: String = "", details: String = "",
-         sketch: SketchKind? = nil, sourceURL: String = "", isBuiltIn: Bool = false,
-         isNew: Bool = false, sortIndex: Int = 1000, level: Int = 1, replacesTitle: String = "") {
+    init(
+        title: String, category: ExerciseCategory, dosage: String = "", details: String = "",
+        sketch: SketchKind? = nil, sourceURL: String = "", isBuiltIn: Bool = false,
+        isNew: Bool = false, sortIndex: Int = 1000, level: Int = 1, replacesTitle: String = ""
+    ) {
         self.title = title
         self.categoryRaw = category.rawValue
         self.dosage = dosage
@@ -132,7 +134,7 @@ final class Exercise {
     }
 }
 
-/// Merkt sich, welche Plan-Einheit abgehakt wurde (Schlüssel = PlanSession.id).
+/// Remembers which plan session was ticked off (key = `PlanSession.id`).
 @Model
 final class SessionDone {
     var key: String = ""
@@ -144,7 +146,7 @@ final class SessionDone {
     }
 }
 
-/// Teilt die Strecke an Pausen in einzelne Linien auf.
+/// Splits the route into separate lines at pauses.
 func segments(of points: [RoutePoint]) -> [[CLLocationCoordinate2D]] {
     var result: [[CLLocationCoordinate2D]] = []
     var current: [CLLocationCoordinate2D] = []
@@ -164,7 +166,9 @@ func segments(of points: [RoutePoint]) -> [[CLLocationCoordinate2D]] {
 enum Fmt {
     static func duration(_ t: TimeInterval) -> String {
         let s = max(0, Int(t.rounded()))
-        let h = s / 3600, m = (s % 3600) / 60, sec = s % 60
+        let h = s / 3600
+        let m = (s % 3600) / 60
+        let sec = s % 60
         return h > 0
             ? String(format: "%d:%02d:%02d", h, m, sec)
             : String(format: "%02d:%02d", m, sec)
@@ -182,7 +186,9 @@ enum Fmt {
 
     static func spoken(_ t: TimeInterval) -> String {
         let s = max(0, Int(t.rounded()))
-        let h = s / 3600, m = (s % 3600) / 60, sec = s % 60
+        let h = s / 3600
+        let m = (s % 3600) / 60
+        let sec = s % 60
         var parts: [String] = []
         if h > 0 { parts.append(h == 1 ? "1 Stunde" : "\(h) Stunden") }
         parts.append(m == 1 ? "1 Minute" : "\(m) Minuten")

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Kompiliert TrainingPlan.swift mit Stubs und druckt den Plan.
-# Aufruf: tools/plantest/run.sh                → Standard der App (Padel, Mo, alle 2 Wochen)
-#         tools/plantest/run.sh 2              → jede Woche Mittwoch (0 = Mo … 6 = So, -1 = keiner)
-#         tools/plantest/run.sh 0 1            → alle 2 Wochen Montag, ab Woche 2 (Parität 0/1)
+# Compiles TrainingPlan.swift with stubs and prints the plan.
+# Usage: tools/plantest/run.sh        -> app defaults (padel, Monday, every other week)
+#        tools/plantest/run.sh 2      -> every Wednesday (0 = Mon … 6 = Sun, -1 = none)
+#        tools/plantest/run.sh 0 1    -> every other Monday, starting in week 2 (parity 0/1)
 set -euo pipefail
 cd "$(dirname "$0")"
 OUT="$(mktemp -d)"

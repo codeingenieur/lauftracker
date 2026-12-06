@@ -1,16 +1,19 @@
-import SwiftUI
-import SwiftData
 import Charts
+import SwiftData
+import SwiftUI
 
 struct StatsView: View {
     @Query(sort: \Run.date) private var runs: [Run]
-    @AppStorage("targetSeconds") private var targetSeconds = 6900.0   // 1:55:00
+    @AppStorage("targetSeconds") private var targetSeconds = 6900.0  // 1:55:00
 
     private static let halfMarathon = 21097.5
     private static let raceDate = Calendar.current.date(
         from: DateComponents(year: 2027, month: 4, day: 4, hour: 10))!
 
-    private struct Week { let start: Date; let km: Double }
+    private struct Week {
+        let start: Date
+        let km: Double
+    }
 
     var body: some View {
         NavigationStack {
@@ -27,9 +30,11 @@ struct StatsView: View {
 
                 Section("Wochenkilometer") {
                     Chart(weeks, id: \.start) { w in
-                        BarMark(x: .value("Woche", w.start, unit: .weekOfYear),
-                                y: .value("km", w.km))
-                            .foregroundStyle(.orange)
+                        BarMark(
+                            x: .value("Woche", w.start, unit: .weekOfYear),
+                            y: .value("km", w.km)
+                        )
+                        .foregroundStyle(.orange)
                     }
                     .frame(height: 180)
                     .padding(.vertical, 8)
@@ -48,20 +53,25 @@ struct StatsView: View {
                 } header: {
                     Text("Gesamt")
                 } footer: {
-                    Text("Hochrechnung nach der Riegel-Formel aus deinem besten Lauf ab 5 km – nur ein grober Richtwert.")
+                    Text(
+                        "Hochrechnung nach der Riegel-Formel aus deinem besten Lauf ab 5 km – nur ein grober Richtwert."
+                    )
                 }
             }
             .navigationTitle("Statistik")
         }
     }
 
-    // MARK: Berechnungen
+    // MARK: Calculations
 
     private var daysLeft: Int {
         let cal = Calendar.current
-        let days = cal.dateComponents([.day],
-                                      from: cal.startOfDay(for: Date()),
-                                      to: cal.startOfDay(for: Self.raceDate)).day ?? 0
+        let days =
+            cal.dateComponents(
+                [.day],
+                from: cal.startOfDay(for: Date()),
+                to: cal.startOfDay(for: Self.raceDate)
+            ).day ?? 0
         return max(0, days)
     }
 
@@ -71,8 +81,10 @@ struct StatsView: View {
         guard let thisWeek = cal.dateInterval(of: .weekOfYear, for: Date())?.start else { return [] }
         return (0..<10).reversed().compactMap { i in
             guard let start = cal.date(byAdding: .weekOfYear, value: -i, to: thisWeek),
-                  let end = cal.date(byAdding: .weekOfYear, value: 1, to: start) else { return nil }
-            let meters = runs
+                let end = cal.date(byAdding: .weekOfYear, value: 1, to: start)
+            else { return nil }
+            let meters =
+                runs
                 .filter { $0.date >= start && $0.date < end }
                 .reduce(0) { $0 + $1.distance }
             return Week(start: start, km: meters / 1000)

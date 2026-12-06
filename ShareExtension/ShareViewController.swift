@@ -1,18 +1,19 @@
-import UIKit
-import SwiftUI
-import UniformTypeIdentifiers
 import LinkPresentation
+import SwiftUI
+import UIKit
+import UniformTypeIdentifiers
 
-/// Teilen-Erweiterung: Instagram, YouTube & Co. → Teilen → LaufTracker.
-/// Speichert Link, Titel, Kategorie und Notiz in der App Group; die App übernimmt sie beim nächsten Öffnen.
+/// Share extension: Instagram, YouTube & co. → Share → LaufTracker.
+/// Stores link, title, category and note in the app group; the app imports them on its next launch.
 final class ShareViewController: UIViewController {
     private let model = ShareModel()
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        let form = ShareFormView(model: model,
-                                 onSave: { [weak self] in self?.save() },
-                                 onCancel: { [weak self] in self?.cancel() })
+        let form = ShareFormView(
+            model: model,
+            onSave: { [weak self] in self?.save() },
+            onCancel: { [weak self] in self?.cancel() })
         let host = UIHostingController(rootView: form)
         addChild(host)
         host.view.translatesAutoresizingMaskIntoConstraints = false
@@ -30,10 +31,12 @@ final class ShareViewController: UIViewController {
     }
 
     private func save() {
-        SharedStore.append(PendingShare(url: model.url,
-                                        title: model.title.trimmingCharacters(in: .whitespacesAndNewlines),
-                                        category: model.category,
-                                        note: model.note))
+        SharedStore.append(
+            PendingShare(
+                url: model.url,
+                title: model.title.trimmingCharacters(in: .whitespacesAndNewlines),
+                category: model.category,
+                note: model.note))
         extensionContext?.completeRequest(returningItems: nil)
     }
 
@@ -58,20 +61,22 @@ final class ShareModel: ObservableObject {
             }
             for provider in item.attachments ?? [] {
                 if url.isEmpty, provider.hasItemConformingToTypeIdentifier(UTType.url.identifier),
-                   let loaded = try? await provider.loadItem(forTypeIdentifier: UTType.url.identifier),
-                   let link = loaded as? URL {
+                    let loaded = try? await provider.loadItem(forTypeIdentifier: UTType.url.identifier),
+                    let link = loaded as? URL
+                {
                     url = link.absoluteString
                 }
                 if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier),
-                   let loaded = try? await provider.loadItem(forTypeIdentifier: UTType.plainText.identifier),
-                   let text = loaded as? String {
+                    let loaded = try? await provider.loadItem(forTypeIdentifier: UTType.plainText.identifier),
+                    let text = loaded as? String
+                {
                     if url.isEmpty, let found = Self.firstLink(in: text) { url = found }
                     if sharedText.isEmpty { sharedText = text }
                 }
             }
         }
 
-        // Geteilter Text ist oft nur der Link selbst – dann nicht als Notiz übernehmen.
+        // Shared text is often just the link itself – don't use it as a note then.
         let cleaned = sharedText.replacingOccurrences(of: url, with: "").trimmingCharacters(in: .whitespacesAndNewlines)
         if !cleaned.isEmpty { note = cleaned }
 
@@ -85,9 +90,10 @@ final class ShareModel: ObservableObject {
         let provider = LPMetadataProvider()
         provider.timeout = 6
         guard let metadata = try? await provider.startFetchingMetadata(for: link),
-              let title = metadata.title?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !title.isEmpty else { return nil }
-        // Instagram liefert oft nur „Instagram“ oder „… on Instagram: …“ – dann lieber kürzen.
+            let title = metadata.title?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !title.isEmpty
+        else { return nil }
+        // Instagram often only provides "Instagram" or "… on Instagram: …" – shorten it in that case.
         if title.lowercased() == "instagram" { return nil }
         if let range = title.range(of: " on Instagram: ") {
             return String(title[range.upperBound...]).trimmingCharacters(in: CharacterSet(charactersIn: "\"“” "))
@@ -114,7 +120,9 @@ final class ShareModel: ObservableObject {
         if ["faszie", "foam", "roller", "rolle", "ausroll"].contains(where: { t.contains($0) }) { return "faszien" }
         if ["dehn", "stretch"].contains(where: { t.contains($0) }) { return "dehnen" }
         if ["mobil", "yoga", "flexib"].contains(where: { t.contains($0) }) { return "mobility" }
-        if ["balance", "stabi", "einbein", "single leg", "squat", "lunge", "knie", "fuß", "hüfte", "hip"].contains(where: { t.contains($0) }) {
+        if ["balance", "stabi", "einbein", "single leg", "squat", "lunge", "knie", "fuß", "hüfte", "hip"].contains(
+            where: { t.contains($0) })
+        {
             return "stabi"
         }
         return "core"

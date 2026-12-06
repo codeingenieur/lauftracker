@@ -14,5 +14,5 @@ __pycache__/
 *.pyc
 tools/sketches/preview.png
 
-# Claude Code – lokale Einstellungen
+# Claude Code – local settings
 .claude/settings.local.json

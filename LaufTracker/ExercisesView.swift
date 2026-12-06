@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct ExercisesView: View {
     @Environment(\.modelContext) private var context
@@ -34,8 +34,12 @@ struct ExercisesView: View {
             .navigationTitle("Übungen")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { adding = true } label: { Image(systemName: "plus") }
-                        .accessibilityLabel("Übung hinzufügen")
+                    Button {
+                        adding = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel("Übung hinzufügen")
                 }
             }
             .sheet(isPresented: $adding) {
@@ -50,9 +54,11 @@ struct ShareHint: View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Übungen aus Instagram & YouTube übernehmen", systemImage: "square.and.arrow.down")
                 .font(.headline)
-            Text("1. Beim Beitrag oder Video auf **Teilen** tippen.\n2. **LaufTracker** wählen – beim ersten Mal ganz rechts unter „Mehr“ aktivieren.\n3. Titel und Kategorie prüfen, **Sichern**.\n\nDie Übung erscheint hier mit Link zum Original. Eine passende Skizze wählst du unter „Bearbeiten“.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            Text(
+                "1. Beim Beitrag oder Video auf **Teilen** tippen.\n2. **LaufTracker** wählen – beim ersten Mal ganz rechts unter „Mehr“ aktivieren.\n3. Titel und Kategorie prüfen, **Sichern**.\n\nDie Übung erscheint hier mit Link zum Original. Eine passende Skizze wählst du unter „Bearbeiten“."
+            )
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
     }
@@ -110,8 +116,9 @@ struct ExerciseDetailView: View {
                         .frame(height: 150)
                         .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
                 } else {
-                    ContentUnavailableView("Keine Skizze", systemImage: exercise.category.icon,
-                                           description: Text("Unter „Bearbeiten“ kannst du eine passende Skizze auswählen."))
+                    ContentUnavailableView(
+                        "Keine Skizze", systemImage: exercise.category.icon,
+                        description: Text("Unter „Bearbeiten“ kannst du eine passende Skizze auswählen."))
                 }
             }
             Section {
@@ -120,9 +127,11 @@ struct ExerciseDetailView: View {
                     LabeledContent("Umfang", value: exercise.dosage)
                 }
                 if exercise.level >= 2 {
-                    LabeledContent("Stufe", value: exercise.replacesTitle.isEmpty
-                                   ? "Fortgeschritten (ab Woche 5)"
-                                   : "Ab Woche 5 statt „\(exercise.replacesTitle)“")
+                    LabeledContent(
+                        "Stufe",
+                        value: exercise.replacesTitle.isEmpty
+                            ? "Fortgeschritten (ab Woche 5)"
+                            : "Ab Woche 5 statt „\(exercise.replacesTitle)“")
                 }
             }
             if !exercise.details.isEmpty {
@@ -263,8 +272,10 @@ struct ExerciseEditView: View {
             exercise.sketch = sketch
             exercise.sourceURLString = cleanLink
         } else {
-            context.insert(Exercise(title: cleanTitle, category: category, dosage: dosage, details: details,
-                                    sketch: sketch, sourceURL: cleanLink))
+            context.insert(
+                Exercise(
+                    title: cleanTitle, category: category, dosage: dosage, details: details,
+                    sketch: sketch, sourceURL: cleanLink))
         }
         try? context.save()
         dismiss()

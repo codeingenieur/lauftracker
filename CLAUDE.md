@@ -1,97 +1,111 @@
-# LaufTracker – Arbeitsanweisungen für Claude Code
+# LaufTracker – instructions for Claude Code
 
-Native iOS-App (SwiftUI, SwiftData, iOS 17+) für die Vorbereitung auf den Halbmarathon
-**„Landshut läuft“ am 4. April 2027**: GPS-Lauftracking, 17-Wochen-Trainingsplan, Übungsbibliothek
-(Core, Stabi, Dehnen, Mobilität, Faszienrolle) und eine Teilen-Erweiterung, mit der Übungen aus
-Instagram/YouTube übernommen werden. Nur für den eigenen Gebrauch, kein App Store.
+Native iOS app (SwiftUI, SwiftData, iOS 17+) for preparing the half marathon
+**"Landshut läuft" on April 4, 2027**: GPS run tracking, a 17-week training plan, an exercise library
+(core, stability, stretching, mobility, foam roller), Apple Watch data via HealthKit, and a share extension
+that imports exercises from Instagram/YouTube. Personal use only, not on the App Store.
 
-**Sprache:** Mit dem Nutzer Deutsch sprechen. Alle UI-Texte auf Deutsch (du-Form, kurz, freundlich).
+## Language & style
+- **Talk to the user in German.** All in-app UI text is German (informal "du", short, friendly).
+- **Everything in the repo is English:** commit messages, code comments, doc comments, docs, script output.
+  Write for humans: explain *why*, not what the next line does.
+- Swift: [API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/), `///` doc comments
+  on types and non-obvious members, `// MARK:` sections. Formatting per `.swift-format` (Apple's swift-format):
+  `swift format lint -r LaufTracker Shared ShareExtension tools` must be clean,
+  `swift format -i -r …` fixes it.
+- Python (`tools/`): PEP 8 and PEP 257 (docstrings), checked with `pycodestyle` and `pydocstyle`.
+- Never rename stored SwiftData properties, enum raw values, UserDefaults keys or plan session ids just to
+  translate them – there is real data on the phone.
 
-## Stand (6. Dezember 2026)
-- Erster Xcode-Build (Xcode 27.2, iOS 27.2) war **auf Anhieb grün – keine Fehler, keine Warnungen**.
-  App inkl. Plan, Übungen und Teilen-Erweiterung läuft auf dem iPhone.
-- **App Group funktioniert mit dem kostenlosen persönlichen Team** (Team-ID `M39X6NMC36`, in der Projektdatei eingetragen).
-- Noch offen: mit dem Nutzer Plan-Tab, Übungen-Tab und Teilen aus Instagram/YouTube durchtesten.
+## Status (December 6, 2026)
+- Builds without errors or warnings (Xcode 27.2, iOS 27.2); app runs on the user's iPhone.
+- **App group and HealthKit both work with the free personal team** (team ID `M39X6NMC36`, set in the project).
+- Still open: test the plan tab, exercises tab and sharing from Instagram/YouTube with the user; check the
+  watch data after the first padel session (December 7).
 
-## Weitere Doku – bei Bedarf lesen
-- `docs/TRAININGSWISSEN.md` – fachliche Linie aus der Beratung (Zielzeit, Laufregeln, Intervalle, Kraft ohne Gewichte).
-  **Bei Trainingsfragen und neuen Übungen/Plan-Texten daran halten.**
-- `docs/ENTSCHEIDUNGEN.md` – Chronik, was der Nutzer gewählt/abgelehnt hat und warum, Setup-Erkenntnisse.
-- `docs/TRAININGSPLAN.md` – Aufbau des 17-Wochen-Plans. `docs/ROADMAP.md` – offene Ideen.
+## Further docs – read when relevant
+- `docs/TRAINING_KNOWLEDGE.md` – the coaching line agreed with the user (target time, running rules, intervals,
+  strength without weights). **Follow it for training questions and new exercises or plan texts.**
+- `docs/DECISIONS.md` – what the user chose or rejected and why, plus setup lessons.
+- `docs/TRAINING_PLAN.md` – structure of the 17-week plan. `docs/ROADMAP.md` – open ideas.
 
-## Nutzer & Trainingskontext (für fachliche Entscheidungen)
-- Laufeinsteiger, spielt seit Dezember 2026 **alle zwei Wochen montags Padel** (erster Termin 7.12.2026; vorher
-  1× pro Woche Tennis). Sportart, Tag und Rhythmus in der App einstellbar (`RacketSport`), Standard = Padel 14-täglich Mo.
-- Wunschzeit war 1:30 h – mit ihm besprochen, dass das im ersten Halbmarathon unrealistisch ist.
-  Planziel **1:55 h** (Ziel-Pace 5:27 /km), Zielzeit in der App änderbar. 1:30 h ist ein Ziel für 2028.
-- **Keine Gewichte, kein Zugang dazu.** Nur Eigengewicht, Sofa/Stuhl, Treppe, Wand und eine **Faszienrolle**.
-  Keine Übungen mit Hanteln/Kettlebells vorschlagen.
-- **Kein Springseil und keine Sprungübungen** – ausdrücklich abgelehnt.
-- Fachliche Linie: Sehnen passen sich langsamer an als Muskeln → vorsichtig steigern; Krafttraining ist der
-  wirksame Verletzungsschutz, Dehnen/Rollen eher fürs Wohlbefinden – ehrlich so kommunizieren.
+## User & training context (for domain decisions)
+- Running beginner; since December 2026 plays **padel every other Monday** (first session 2026-12-07; before that
+  tennis once a week). Sport, weekday and rhythm are configurable in the app (`RacketSport`); default is
+  biweekly padel on Mondays.
+- Wished for 1:30 h – discussed that this is unrealistic for a first half marathon. Plan target **1:55 h**
+  (race pace 5:27 /km), changeable in the app. 1:30 h is a goal for 2028.
+- **No weights and no access to any.** Only bodyweight, sofa/chair, stairs, wall and a **foam roller**.
+  Never suggest dumbbell or kettlebell exercises.
+- **No jump rope and no jumping exercises** – explicitly rejected.
+- Coaching line: tendons adapt more slowly than muscles → progress carefully; strength training is the effective
+  injury prevention, stretching/rolling is mostly for well-being – communicate that honestly.
 
-## Projektstruktur
+## Project structure
 ```
-LaufTracker/                 App-Target
-  LaufTrackerApp.swift       App + TabView (Plan · Laufen · Übungen · Verlauf · Statistik), Seed/Import beim Start
-  RunTracker.swift           GPS (CLLocationUpdate.liveUpdates + CLBackgroundActivitySession), Pace, Splits, Ansage
-  RecordView / HistoryView / StatsView   Verlauf mischt App-Läufe + Watch-Trainings; Statistik mit Fitness/Belastung
-  Health.swift               HealthStore (liest nur): Watch-Trainings, Puls, Ruhepuls, HRV, VO₂max; Zonen/TRIMP, VDOT
-  HealthViews.swift          Watch-Training-Zeile/Detail, Pulszonen, Statistik-Abschnitte Fitness + Wochenbelastung
-  Models.swift               SwiftData: Run, Exercise, SessionDone; ExerciseCategory; Fmt (Formatierung)
-  TrainingPlan.swift         Plan als reine Funktion (kein Speicher), Tennis-Logik, Übungsauswahl pro Einheit
-  PlanView.swift             Plan-Tab, Einheit-Detail, Einstellungen (Tennistag, Erinnerung)
-  Reminders.swift            lokale Mitteilungen, immer die nächsten 30 Tage
-  ExercisesView.swift        Bibliothek, Detail, Bearbeiten mit Skizzenauswahl
-  ExerciseLibrary.swift      eingebaute Übungen (versionierte Seeds) + ShareImporter
+LaufTracker/                 App target
+  LaufTrackerApp.swift       App + TabView (Plan · Laufen · Übungen · Verlauf · Statistik), seeding/import on launch
+  RunTracker.swift           GPS (CLLocationUpdate.liveUpdates + CLBackgroundActivitySession), pace, splits, voice
+  RecordView / HistoryView / StatsView   History mixes app runs + watch workouts; stats include fitness/load
+  Health.swift               HealthStore (read-only): watch workouts, heart rate, resting HR, HRV, VO₂max;
+                             zones/TRIMP, VDOT prediction
+  HealthViews.swift          Watch workout row/detail, heart-rate zones, stats sections for fitness + weekly load
+  Models.swift               SwiftData: Run, Exercise, SessionDone; ExerciseCategory; Fmt (formatting)
+  TrainingPlan.swift         Plan as a pure function (nothing stored), racket-sport logic, exercise picks per session
+  PlanView.swift             Plan tab, session detail, settings (racket sport day, reminders)
+  Reminders.swift            Local notifications, always the next 30 days
+  ExercisesView.swift        Library, detail, editing with sketch picker
+  ExerciseLibrary.swift      Built-in exercises (versioned seeds) + ShareImporter
   Sketches.swift             Pose, SketchKind.suggest(for:), ExerciseSketchView (Canvas)
-  SketchCatalog.swift        GENERIERT – nicht von Hand ändern
-  Assets.xcassets/AppIcon    App-Icon „21,1“ – erzeugt mit tools/icon/make_icon.swift
-Shared/SharedStore.swift     in App UND Erweiterung: Zwischenspeicher geteilter Übungen (App-Group-UserDefaults)
-ShareExtension/              Teilen-Erweiterung (SwiftUI-Formular, LinkPresentation für den Titel)
-Config/                      Info.plist (nur UIBackgroundModes), Entitlements (App Group)
+  SketchCatalog.swift        GENERATED – do not edit by hand
+  Assets.xcassets/AppIcon    App icon "21,1", drawn by tools/icon/make_icon.swift
+Shared/SharedStore.swift     In the app AND the extension: buffer for shared exercises (app group UserDefaults)
+ShareExtension/              Share extension (SwiftUI form, LinkPresentation for the title)
+Config/                      Info.plist (UIBackgroundModes only), entitlements (app group, HealthKit)
 scripts/                     build-sim.sh, install-device.sh
-tools/sketches/              poses.py (Skizzen-Daten), render.py (Vorschau), generate_swift.py
-tools/plantest/              Plan ohne iPhone durchrechnen (run.sh)
-tools/icon/make_icon.swift   App-Icon zeichnen: swift tools/icon/make_icon.swift <ordner> number → icon-number.png nach AppIcon.png kopieren
-tools/gen_pbxproj.py         NOTFALL: Projektdatei + Schema neu erzeugen
-docs/                        TRAININGSWISSEN.md, ENTSCHEIDUNGEN.md, TRAININGSPLAN.md, ROADMAP.md, skizzen.png
+tools/sketches/              poses.py (sketch data), render.py (preview), generate_swift.py
+tools/plantest/              Run the plan without an iPhone (run.sh)
+tools/icon/make_icon.swift   Draw the app icon: swift tools/icon/make_icon.swift <dir> number,
+                             then copy icon-number.png to AppIcon.png
+tools/gen_pbxproj.py         EMERGENCY: regenerate the project file + scheme
+docs/                        TRAINING_KNOWLEDGE.md, DECISIONS.md, TRAINING_PLAN.md, ROADMAP.md, sketches.png
 ```
 
-## Bauen & Installieren
+## Build & install
 ```bash
-scripts/build-sim.sh          # Kompilier-Check, keine Signierung nötig – nach JEDER Codeänderung
-scripts/install-device.sh     # Bauen + aufs angeschlossene iPhone + starten (Team-ID wird automatisch ermittelt)
+scripts/build-sim.sh          # compile check, no signing needed – after EVERY code change
+scripts/install-device.sh     # build + install on the connected iPhone + launch (team ID detected automatically)
 ```
-- Bundle-IDs: `de.tobias.lauftracker`, Erweiterung `de.tobias.lauftracker.share`; App Group `group.de.tobias.lauftracker`.
-- Signierung: automatisch, **kostenloses persönliches Team** → App läuft 7 Tage, dann `install-device.sh` erneut.
-- Beim allerersten Start auf dem iPhone muss der Nutzer dem Entwickler vertrauen
-  (Einstellungen → Allgemein → VPN & Geräteverwaltung).
+- Bundle IDs: `de.tobias.lauftracker`, extension `de.tobias.lauftracker.share`; app group `group.de.tobias.lauftracker`.
+- Signing: automatic, **free personal team** → the app runs for 7 days, then run `install-device.sh` again.
+- On the very first launch the user has to trust the developer
+  (Settings → General → VPN & Device Management).
 
-## Regeln für Änderungen
-- **SwiftData nur additiv ändern:** neue Properties immer mit Standardwert; gespeicherte Properties nie
-  umbenennen/löschen/Typ ändern ohne Migrationsplan – auf dem iPhone liegen echte Läufe.
-- **Neue eingebaute Übungen:** nicht in bestehende Seed-Listen schreiben, sondern neue Liste `seedsV3` mit neuem
-  UserDefaults-Schlüssel `exerciseSeedV3` (sonst bekommen bestehende Installationen sie nie).
-  `level: 2` + `replaces:` = schwerere Variante, ersetzt ab Woche 5 die genannte Übung im Plan.
-- **Skizzen:** nur über `tools/sketches/` (poses.py ändern → render.py ansehen → generate_swift.py). Die Vorschau
-  `preview.png` immer selbst ansehen, bevor generiert wird. Neue Fälle auch in `SketchKind.suggest(for:)` eintragen.
-- **Projektdatei:** Xcode ist die Quelle der Wahrheit. Neue Dateien in Xcode bzw. per Projektdatei dem richtigen
-  Target hinzufügen; `Shared/`-Dateien gehören in BEIDE Targets.
-- **Plan (`TrainingPlan.swift`)** ist eine reine Funktion von Datum, Tennistag und Ziel-Pace. Abgehakt wird über
-  `SessionDone.key == PlanSession.id` ("yyyy-MM-dd-kind"). Wer Wochen/Arten ändert, prüft, dass alte Häkchen
-  nicht auf andere Einheiten rutschen. Details und Begründungen: `docs/TRAININGSPLAN.md`.
-- Swift-5-Sprachmodus, Deployment Target iOS 17.0, keine externen Abhängigkeiten.
-- Planlogik ohne iPhone prüfen: `tools/plantest/run.sh [Tag [Parität]]` (ohne Argumente = App-Standard) druckt alle 17 Wochen inkl. Übungsauswahl.
-  Nach Änderungen an `TrainingPlan.swift` laufen lassen; bei neuen Exercise-Feldern `tools/plantest/Stubs.swift` mitziehen.
+## Rules for changes
+- **SwiftData changes are additive only:** new properties always get a default value; never rename, delete or
+  retype stored properties without a migration plan – the phone holds real runs.
+- **New built-in exercises:** don't add them to existing seed lists; create a new list `seedsV3` with a new
+  UserDefaults key `exerciseSeedV3` (otherwise existing installs never get them).
+  `level: 2` + `replaces:` = harder variant that replaces the named exercise in the plan from week 5.
+- **Sketches:** only via `tools/sketches/` (edit poses.py → look at render.py output → generate_swift.py).
+  Always look at `preview.png` yourself before generating. Add new cases to `SketchKind.suggest(for:)` too.
+- **Project file:** Xcode is the source of truth. Add new files to the right target in Xcode or the project file;
+  files in `Shared/` belong to BOTH targets. Keep `tools/gen_pbxproj.py` in sync with new resources/settings.
+- **Plan (`TrainingPlan.swift`)** is a pure function of date, racket sport and race pace. Sessions are ticked off
+  via `SessionDone.key == PlanSession.id` ("yyyy-MM-dd-kind"). When changing weeks or kinds, make sure old
+  ticks don't slide onto other sessions. Details and reasoning: `docs/TRAINING_PLAN.md`.
+- Swift 5 language mode, deployment target iOS 17.0, no external dependencies.
+- Check plan logic without an iPhone: `tools/plantest/run.sh [weekday [parity]]` (no arguments = app defaults)
+  prints all 17 weeks including the exercise picks. Run it after changing `TrainingPlan.swift`; keep
+  `tools/plantest/Stubs.swift` in sync when `Exercise` gets new fields.
 
-## Bekannte Grenzen
-- **App Group mit kostenlosem Team:** funktioniert (getestet 6.12.2026). Kostenlose Teams dürfen nur eine
-  begrenzte Zahl App-IDs pro Woche registrieren – keine weiteren Targets/Bundle-IDs ohne Not anlegen.
-- Instagram liefert beim Teilen meist nur den Link, keine Beschreibung; der Titel kommt per LinkPresentation.
-- Originalvideos werden nur verlinkt, nie kopiert oder eingebettet.
-- iOS erlaubt max. 64 geplante Mitteilungen → Reminders plant 30 Tage und füllt beim Öffnen nach.
-- **HealthKit mit kostenlosem Team:** funktioniert (6.12.2026), nur Lesen. Health-Daten werden nicht in SwiftData
-  gespeichert, sondern bei jedem Öffnen neu gelesen. Padel gibt es in HealthKit nicht als Art → Watch-Training als
-  Tennis/Pickleball (Schlägersport) oder „Andere“ am Padel-Tag hakt die Plan-Einheit ab.
-- Standort: „Beim Verwenden“ + `CLBackgroundActivitySession` reicht für Aufzeichnung bei gesperrtem Display.
+## Known limitations
+- **App group with the free team:** works (tested 2026-12-06). Free teams may only register a limited number of
+  app IDs per week – don't add targets/bundle IDs without a good reason.
+- **HealthKit with the free team:** works (2026-12-06), read-only. Health data is not stored in SwiftData but
+  re-read on every launch. HealthKit has no padel type → a watch workout recorded as tennis/pickleball (racket
+  sport) or "Other" on the padel day ticks off the plan session.
+- When sharing, Instagram usually provides only the link, no description; the title comes via LinkPresentation.
+- Original videos are only linked, never copied or embedded.
+- iOS allows at most 64 scheduled notifications → Reminders schedules 30 days and tops up on launch.
+- Location: "While Using" + `CLBackgroundActivitySession` is enough to record with the screen locked.

@@ -1,6 +1,6 @@
-import SwiftUI
-import SwiftData
 import MapKit
+import SwiftData
+import SwiftUI
 
 struct HistoryView: View {
     @Query(sort: \Run.date, order: .reverse) private var runs: [Run]
@@ -8,9 +8,13 @@ struct HistoryView: View {
     @Environment(HealthStore.self) private var health
 
     private enum Entry: Identifiable {
-        case run(Run), workout(HealthWorkout)
+        case run(Run)
+        case workout(HealthWorkout)
         var date: Date {
-            switch self { case .run(let r): return r.date; case .workout(let w): return w.start }
+            switch self {
+            case .run(let r): return r.date
+            case .workout(let w): return w.start
+            }
         }
         var id: AnyHashable {
             switch self {
@@ -20,7 +24,7 @@ struct HistoryView: View {
         }
     }
 
-    /// App-Läufe und Watch-Trainings zusammen; Watch-Läufe, die zeitgleich in der App aufgezeichnet wurden, nur einmal.
+    /// App runs and watch workouts combined; a watch run recorded at the same time as an app run appears once.
     private var entries: [Entry] {
         let watch = health.workoutsExcludingOverlaps(with: runs.map(\.interval))
         return (runs.map(Entry.run) + watch.map(Entry.workout)).sorted { $0.date > $1.date }
@@ -38,7 +42,9 @@ struct HistoryView: View {
                             RunRow(run: run)
                         }
                         .swipeActions {
-                            Button(role: .destructive) { context.delete(run) } label: {
+                            Button(role: .destructive) {
+                                context.delete(run)
+                            } label: {
                                 Label("Löschen", systemImage: "trash")
                             }
                         }
@@ -54,9 +60,10 @@ struct HistoryView: View {
             .refreshable { await health.refresh(runs: runs.map(\.interval)) }
             .overlay {
                 if entries.isEmpty {
-                    ContentUnavailableView("Noch keine Läufe",
-                                           systemImage: "figure.run",
-                                           description: Text("Starte deinen ersten Lauf im Tab „Laufen“."))
+                    ContentUnavailableView(
+                        "Noch keine Läufe",
+                        systemImage: "figure.run",
+                        description: Text("Starte deinen ersten Lauf im Tab „Laufen“."))
                 }
             }
             .navigationTitle("Verlauf")

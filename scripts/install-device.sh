@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Baut LaufTracker (inkl. Teilen-Erweiterung), installiert die App auf dem per Kabel verbundenen
-# iPhone und startet sie.
+# Builds LaufTracker (including the share extension), installs it on the iPhone connected by cable
+# and launches it.
 #
-# Aufruf:  scripts/install-device.sh
+# Usage:    scripts/install-device.sh
 # Optional: TEAM_ID=ABCDE12345 DEVICE_ID=<UDID> scripts/install-device.sh
 #
-# Voraussetzungen: Apple-ID in Xcode angemeldet, iPhone entsperrt, „Vertrauen“ bestätigt, Entwicklermodus an.
+# Requirements: Apple ID signed in to Xcode, iPhone unlocked, "Trust" confirmed, Developer Mode on.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 BUNDLE_ID="de.tobias.lauftracker"
 
-# --- Team-ID: Umgebung → Projektdatei → Entwicklerzertifikat im Schlüsselbund ---
+# --- Team ID: environment -> project file -> development certificate in the keychain ---
 TEAM_ID="${TEAM_ID:-}"
 if [ -z "$TEAM_ID" ]; then
   TEAM_ID="$(grep -m1 -oE 'DEVELOPMENT_TEAM = [A-Z0-9]{10}' LaufTracker.xcodeproj/project.pbxproj | awk '{print $3}' || true)"
@@ -22,12 +22,12 @@ if [ -z "$TEAM_ID" ]; then
     | sed -n 's/.*OU *= *\([A-Z0-9]\{10\}\).*/\1/p' || true)"
 fi
 if [ -z "$TEAM_ID" ]; then
-  echo "❌ Keine Team-ID gefunden. In Xcode einmal unter Signing das Team wählen oder TEAM_ID=… setzen." >&2
+  echo "❌ No team ID found. Pick the team once under Signing in Xcode or set TEAM_ID=…" >&2
   exit 1
 fi
 echo "Team: $TEAM_ID"
 
-# --- Angeschlossenes iPhone finden (UDID für xcodebuild, Identifier für devicectl) ---
+# --- Find the connected iPhone (UDID for xcodebuild, identifier for devicectl) ---
 DEVICE_JSON="$(mktemp)"
 trap 'rm -f "$DEVICE_JSON"' EXIT
 xcrun devicectl list devices --json-output "$DEVICE_JSON" >/dev/null
@@ -49,12 +49,12 @@ for d in data.get("result", {}).get("devices", []):
 PY
 ) || true
 if [ -z "${DEVICE_UDID:-}" ]; then
-  echo "❌ Kein gekoppeltes iPhone gefunden. Kabel, Entsperren, „Vertrauen“ und Entwicklermodus prüfen." >&2
+  echo "❌ No paired iPhone found. Check the cable, unlock it, confirm \"Trust\" and enable Developer Mode." >&2
   exit 1
 fi
-echo "Gerät: ${DEVICE_NAME//_/ } ($DEVICE_UDID)"
+echo "Device: ${DEVICE_NAME//_/ } ($DEVICE_UDID)"
 
-# --- Bauen ---
+# --- Build ---
 xcodebuild \
   -project LaufTracker.xcodeproj \
   -scheme LaufTracker \
@@ -68,9 +68,9 @@ xcodebuild \
 
 APP="build/Build/Products/Debug-iphoneos/LaufTracker.app"
 
-# --- Installieren & starten ---
+# --- Install & launch ---
 xcrun devicectl device install app --device "$DEVICE_IDENT" "$APP"
 xcrun devicectl device process launch --device "$DEVICE_IDENT" "$BUNDLE_ID" || \
-  echo "ℹ️ App installiert, Start fehlgeschlagen – evtl. iPhone gesperrt oder Entwickler noch nicht vertraut (Einstellungen → Allgemein → VPN & Geräteverwaltung)."
+  echo "ℹ️ App installed but launch failed – the iPhone may be locked or the developer not trusted yet (Settings → General → VPN & Device Management)."
 
-echo "✅ LaufTracker ist auf dem iPhone. Hinweis: Mit kostenloser Apple-ID läuft die App 7 Tage – dann dieses Skript erneut ausführen."
+echo "✅ LaufTracker is on the iPhone. Note: with a free Apple ID the app runs for 7 days – then run this script again."

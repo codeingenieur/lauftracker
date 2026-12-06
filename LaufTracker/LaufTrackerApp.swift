@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 @main
 struct LaufTrackerApp: App {
@@ -63,7 +63,7 @@ struct ContentView: View {
         }
     }
 
-    /// Übungen, die über den Teilen-Button gespeichert wurden, übernehmen und den Übungen-Tab zeigen.
+    /// Imports exercises saved via the share button and switches to the exercises tab.
     private func importShares() {
         if ShareImporter.importPending(into: context) > 0 {
             tab = 2

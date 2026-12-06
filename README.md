@@ -1,33 +1,49 @@
 # LaufTracker
 
-Eigene iOS-App für die Vorbereitung auf den Halbmarathon **„Landshut läuft“ (4. April 2027)**.
+Personal iOS app for preparing the half marathon **"Landshut läuft" (April 4, 2027)**.
+The app itself speaks German; everything in this repo is English.
 
-- **Laufen:** GPS-Aufzeichnung auch bei gesperrtem Display, Live-Pace, Kilometer-Splits mit Sprachansage
-- **Plan:** 17-Wochen-Trainingsplan mit Läufen, Core & Stabi, Dehnen und Faszienrolle, Tennistag einstellbar, Erinnerungen
-- **Übungen:** 29 Übungen mit Strichfiguren-Skizze (nur Eigengewicht + Faszienrolle), eigene Übungen per Teilen-Button aus Instagram/YouTube
-- **Verlauf & Statistik:** Karte, Splits, Wochenkilometer, Halbmarathon-Hochrechnung
+- **Running:** GPS recording even with the screen locked, live pace, kilometer splits with voice announcements
+- **Plan:** 17-week training plan with runs, core & stability, stretching and foam rolling; configurable
+  tennis/padel day and rhythm; reminders
+- **Exercises:** 29 exercises with stick-figure sketches (bodyweight + foam roller only); add your own via the
+  share button from Instagram/YouTube
+- **Apple Watch:** workouts, heart-rate zones, weekly training load, VO₂max, resting heart rate and HRV via
+  Apple Health (read-only)
+- **History & stats:** map, splits, weekly kilometers, half-marathon prediction
 
-![Übungsskizzen](docs/skizzen.png)
+![Exercise sketches](docs/sketches.png)
 
-## Loslegen
-Voraussetzungen: Mac mit aktuellem Xcode, Apple-ID in Xcode angemeldet, iPhone per Kabel, Entwicklermodus an.
+## Getting started
+Requirements: Mac with a current Xcode, Apple ID signed in to Xcode, iPhone connected by cable,
+Developer Mode on.
 
 ```bash
-scripts/build-sim.sh        # Kompilier-Check (Simulator)
-scripts/install-device.sh   # Bauen, aufs iPhone installieren und starten
+scripts/build-sim.sh        # compile check (simulator)
+scripts/install-device.sh   # build, install on the iPhone and launch
 ```
-Mit kostenloser Apple-ID läuft die App 7 Tage – danach `scripts/install-device.sh` erneut ausführen.
-Deine gespeicherten Läufe und Übungen bleiben dabei erhalten.
+With a free Apple ID the app runs for 7 days – then run `scripts/install-device.sh` again.
+Saved runs and exercises are kept.
 
-**Teilen-Button aktivieren:** In Instagram oder YouTube auf Teilen → ganz rechts „Mehr“ → LaufTracker einschalten.
+**Enable the share button:** in Instagram or YouTube tap Share → "More" on the far right → turn on LaufTracker.
 
-## Mit Claude Code arbeiten
-Im Repo-Ordner `claude` starten (oder Claude-App → Code-Tab → Ordner wählen). Alle Projektregeln und der
-Kontext stehen in [`CLAUDE.md`](CLAUDE.md), der Trainingsplan in [`docs/TRAININGSPLAN.md`](docs/TRAININGSPLAN.md),
-offene Ideen in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+**Connect the Apple Watch:** Statistik tab → "Mit Apple Health verbinden" → allow everything.
 
-## Skizzen ändern
+## Working with Claude Code
+Start `claude` in the repo folder (or Claude app → Code tab → pick the folder). Project rules and context are in
+[`CLAUDE.md`](CLAUDE.md), the training plan in [`docs/TRAINING_PLAN.md`](docs/TRAINING_PLAN.md),
+open ideas in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+## Code style
+- Swift: [API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/), formatted with
+  swift-format (config in [`.swift-format`](.swift-format)):
+  ```bash
+  swift format lint -r LaufTracker Shared ShareExtension tools
+  ```
+- Python tools: PEP 8 / PEP 257 (`pycodestyle tools/`, `pydocstyle tools/`).
+
+## Changing sketches
 ```bash
-python3 tools/sketches/render.py splitSquat   # Vorschau → tools/sketches/preview.png (braucht matplotlib)
-python3 tools/sketches/generate_swift.py      # schreibt LaufTracker/SketchCatalog.swift
+python3 tools/sketches/render.py splitSquat   # preview -> tools/sketches/preview.png (needs matplotlib)
+python3 tools/sketches/generate_swift.py      # rewrites LaufTracker/SketchCatalog.swift
 ```

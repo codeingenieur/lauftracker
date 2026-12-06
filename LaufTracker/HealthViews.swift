@@ -1,5 +1,5 @@
-import SwiftUI
 import Charts
+import SwiftUI
 
 extension WorkoutGroup {
     var title: String {
@@ -23,7 +23,7 @@ extension WorkoutGroup {
 
 private let zoneColors: [Color] = [.gray, .blue, .green, .orange, .red]
 
-// MARK: - Verlauf
+// MARK: - History
 
 struct WorkoutRow: View {
     let workout: HealthWorkout
@@ -105,15 +105,18 @@ struct HeartRateChart: View {
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
         }
         .chartYScale(domain: .automatic(includesZero: false))
-        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-            AxisGridLine(); AxisValueLabel(format: .dateTime.hour().minute())
-        } }
+        .chartXAxis {
+            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                AxisGridLine()
+                AxisValueLabel(format: .dateTime.hour().minute())
+            }
+        }
         .frame(height: 180)
         .padding(.vertical, 8)
     }
 }
 
-/// Zeit in den Pulszonen und Belastung einer Einheit.
+/// Time in heart-rate zones and training load of one session.
 struct HRZonesSection: View {
     let summary: HRSummary
     let hrMax: Double
@@ -140,15 +143,17 @@ struct HRZonesSection: View {
             } header: {
                 Text("Pulszonen")
             } footer: {
-                Text(summary.isUsable
-                     ? "Belastung = Minuten × Zone (TRIMP). Zonen bezogen auf deinen Maximalpuls von \(Int(hrMax)) – einstellbar in der Statistik."
-                     : "Nur für einen Teil der Zeit liegen Pulswerte vor – trag die Watch beim Training und starte dort ein Training.")
+                Text(
+                    summary.isUsable
+                        ? "Belastung = Minuten × Zone (TRIMP). Zonen bezogen auf deinen Maximalpuls von \(Int(hrMax)) – einstellbar in der Statistik."
+                        : "Nur für einen Teil der Zeit liegen Pulswerte vor – trag die Watch beim Training und starte dort ein Training."
+                )
             }
         }
     }
 }
 
-// MARK: - Statistik
+// MARK: - Statistics
 
 struct HealthSections: View {
     let runs: [Run]
@@ -175,7 +180,9 @@ struct HealthSections: View {
             } header: {
                 Text("Apple Watch")
             } footer: {
-                Text("Liest deine Watch-Trainings (z. B. Padel), Puls, Ruhepuls und Cardiofitness. Daraus entstehen Wochenbelastung und Fitness-Verlauf. Es wird nichts in Health geschrieben.")
+                Text(
+                    "Liest deine Watch-Trainings (z. B. Padel), Puls, Ruhepuls und Cardiofitness. Daraus entstehen Wochenbelastung und Fitness-Verlauf. Es wird nichts in Health geschrieben."
+                )
             }
         } else {
             fitnessSection
@@ -242,11 +249,13 @@ struct HealthSections: View {
                 if health.isLoading { ProgressView().controlSize(.mini) }
             }
         } footer: {
-            Text("VO₂max misst die Watch vor allem bei Läufen und Spaziergängen draußen mit Watch-Training – Padel zählt dafür nicht. Die Halbmarathon-Zeit daraus ist ein grober Richtwert; der 5-km-Test am 31.1. sagt mehr. Sinkender Ruhepuls und steigende HRV über Wochen zeigen, dass du fitter wirst. Pfeile: Vergleich mit vor 4–6 Wochen.")
+            Text(
+                "VO₂max misst die Watch vor allem bei Läufen und Spaziergängen draußen mit Watch-Training – Padel zählt dafür nicht. Die Halbmarathon-Zeit daraus ist ein grober Richtwert; der 5-km-Test am 31.1. sagt mehr. Sinkender Ruhepuls und steigende HRV über Wochen zeigen, dass du fitter wirst. Pfeile: Vergleich mit vor 4–6 Wochen."
+            )
         }
     }
 
-    // MARK: Belastung
+    // MARK: Training load
 
     @ViewBuilder private var loadSection: some View {
         let hrMax = health.hrMax(override: maxHROverride)
@@ -257,8 +266,10 @@ struct HealthSections: View {
                 BarMark(x: .value("Woche", w.start, unit: .weekOfYear), y: .value("Belastung", w.load))
                     .foregroundStyle(by: .value("Art", w.group.title))
             }
-            .chartForegroundStyleScale(domain: WorkoutGroup.allCases.map(\.title),
-                                       range: WorkoutGroup.allCases.map(\.color))
+            .chartForegroundStyleScale(
+                domain: WorkoutGroup.allCases.map(\.title),
+                range: WorkoutGroup.allCases.map(\.color)
+            )
             .frame(height: 180)
             .padding(.vertical, 8)
 
@@ -278,7 +289,9 @@ struct HealthSections: View {
         } header: {
             Text("Wochenbelastung")
         } footer: {
-            Text("Belastung = Minuten × Pulszone, aus Watch-Puls (Training mit der Watch aufzeichnen). Läufe ohne Puls werden aus der Dauer geschätzt. Der Maximalpuls bestimmt die Zonen – automatisch aus deinem höchsten Trainingspuls, mindestens 186 (Schätzung fürs Alter).")
+            Text(
+                "Belastung = Minuten × Pulszone, aus Watch-Puls (Training mit der Watch aufzeichnen). Läufe ohne Puls werden aus der Dauer geschätzt. Der Maximalpuls bestimmt die Zonen – automatisch aus deinem höchsten Trainingspuls, mindestens 186 (Schätzung fürs Alter)."
+            )
         }
     }
 
@@ -289,15 +302,18 @@ struct HealthSections: View {
             let s = health.summary(for: run.interval, hrMax: hrMax)
             return s.isUsable
                 ? LoadEntry(date: run.date, group: .run, load: s.load, estimated: false)
-                : LoadEntry(date: run.date, group: .run,
-                            load: LoadEntry.estimate(minutes: run.duration / 60, group: .run), estimated: true)
+                : LoadEntry(
+                    date: run.date, group: .run,
+                    load: LoadEntry.estimate(minutes: run.duration / 60, group: .run), estimated: true)
         }
         for w in health.workoutsExcludingOverlaps(with: runIntervals) {
             let s = health.summary(for: w.interval, hrMax: hrMax)
-            entries.append(s.isUsable
-                ? LoadEntry(date: w.start, group: w.group, load: s.load, estimated: false)
-                : LoadEntry(date: w.start, group: w.group,
-                            load: LoadEntry.estimate(minutes: w.duration / 60, group: w.group), estimated: true))
+            entries.append(
+                s.isUsable
+                    ? LoadEntry(date: w.start, group: w.group, load: s.load, estimated: false)
+                    : LoadEntry(
+                        date: w.start, group: w.group,
+                        load: LoadEntry.estimate(minutes: w.duration / 60, group: w.group), estimated: true))
         }
         return entries
     }
@@ -308,35 +324,48 @@ struct HealthSections: View {
         var result: [WeekLoad] = []
         for i in (0..<10).reversed() {
             guard let start = cal.date(byAdding: .weekOfYear, value: -i, to: thisWeek),
-                  let end = cal.date(byAdding: .weekOfYear, value: 1, to: start) else { continue }
+                let end = cal.date(byAdding: .weekOfYear, value: 1, to: start)
+            else { continue }
             for g in WorkoutGroup.allCases {
-                let sum = entries.filter { $0.group == g && $0.date >= start && $0.date < end }.reduce(0) { $0 + $1.load }
+                let sum = entries.filter { $0.group == g && $0.date >= start && $0.date < end }.reduce(0) {
+                    $0 + $1.load
+                }
                 result.append(WeekLoad(start: start, group: g, load: sum))
             }
         }
         return result
     }
 
-    /// Verhältnis akute (7 Tage) zu chronischer Belastung (28 Tage / 4). Über ~1,5 steigt das Verletzungsrisiko –
-    /// gerade für Sehnen, die sich langsamer anpassen als die Ausdauer.
+    /// Acute (7 days) to chronic (28 days / 4) load ratio. Above ~1.5 the injury risk rises,
+    /// especially for tendons, which adapt more slowly than aerobic fitness.
     private func rampAssessment(_ entries: [LoadEntry]) -> (Double, String, Color)? {
         let now = Date()
         func sum(_ days: Double) -> Double {
             entries.filter { now.timeIntervalSince($0.date) < days * 86400 }.reduce(0) { $0 + $1.load }
         }
         let chronic = sum(28) / 4
-        // Erst ab etwa drei Wochen Daten sinnvoll
-        guard chronic > 40, let first = entries.map(\.date).min(), now.timeIntervalSince(first) > 18 * 86400 else { return nil }
+        // Only meaningful with about three weeks of data.
+        guard chronic > 40, let first = entries.map(\.date).min(), now.timeIntervalSince(first) > 18 * 86400 else {
+            return nil
+        }
         let ratio = sum(7) / chronic
         switch ratio {
-        case ..<0.8: return (ratio, "Weniger als zuletzt – passt für eine Entlastungswoche, sonst ruhig wieder einsteigen.", .blue)
+        case ..<0.8:
+            return (
+                ratio, "Weniger als zuletzt – passt für eine Entlastungswoche, sonst ruhig wieder einsteigen.", .blue
+            )
         case ..<1.3: return (ratio, "Im grünen Bereich – gleichmäßig gesteigert.", .green)
         case ..<1.5: return (ratio, "Belastung steigt spürbar – lockere Läufe wirklich locker halten.", .orange)
-        default: return (ratio, "Deutlich mehr als in den Wochen davor. Sehnen brauchen länger als die Ausdauer – bei Ziehen in Schienbein, Achillessehne oder Knie ein paar Tage Pause.", .red)
+        default:
+            return (
+                ratio,
+                "Deutlich mehr als in den Wochen davor. Sehnen brauchen länger als die Ausdauer – bei Ziehen in Schienbein, Achillessehne oder Knie ein paar Tage Pause.",
+                .red
+            )
         }
     }
 
-    // MARK: Hilfen
+    // MARK: Helpers
 
     private func average(_ values: [DatedValue], lastDays: Int, endingDaysAgo: Int = 0) -> Double? {
         let now = Date()
@@ -346,7 +375,7 @@ struct HealthSections: View {
         return v.isEmpty ? nil : v.reduce(0, +) / Double(v.count)
     }
 
-    /// Veränderung des letzten Werts gegenüber dem letzten Wert vor mindestens `days` Tagen.
+    /// Change of the latest value compared with the last value at least `days` days earlier.
     private func change(_ values: [DatedValue], days: Int) -> Double? {
         guard let last = values.last else { return nil }
         let cutoff = last.date.addingTimeInterval(-Double(days) * 86400)
@@ -367,7 +396,7 @@ struct HealthSections: View {
     }
 }
 
-/// Puls eines in der App aufgezeichneten Laufs (wenn die Watch dabei war).
+/// Heart rate of a run recorded in the app (if the watch was worn).
 struct RunHeartRateSections: View {
     let run: Run
     @Environment(HealthStore.self) private var health
