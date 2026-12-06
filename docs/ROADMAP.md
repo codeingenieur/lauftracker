@@ -9,11 +9,14 @@
 - [x] App icon "21,1" (2026-12-06)
 - [x] Apple Watch data via HealthKit (2026-12-06) – review with the user after the first padel session
 - [x] Repo in English, swift-format, SwiftLint and PEP 8 (2026-12-06)
+- [x] Read individual exercises from screenshots: OCR + Apple Intelligence, review sheet (2026-12-06)
+- [ ] Test with the user: share a real Instagram/YouTube screenshot, check the results
 
 ## Later (not decided by the user yet – ask first)
 - Start runs directly on the watch, or write app runs to Apple Health
 - Guided workout mode for core days: exercise by exercise with timer/countdown and voice
 - Live Activity on the lock screen during a run
+- YouTube description import via the YouTube Data API (needs a free API key)
 - Detect 5 km/10 km test results automatically and suggest a target time
 - History: compare weekly kilometers against the plan
 

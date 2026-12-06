@@ -4,7 +4,8 @@ import UIKit
 import UniformTypeIdentifiers
 
 /// Share extension: Instagram, YouTube & co. → Share → LaufTracker.
-/// Stores link, title, category and note in the app group; the app imports them on its next launch.
+/// Accepts links, captions and screenshots. Screenshots are read with on-device OCR right here so only text
+/// goes into the app group; the app turns that text into individual exercises on its next launch.
 final class ShareViewController: UIViewController {
     private let model = ShareModel()
 
@@ -36,7 +37,8 @@ final class ShareViewController: UIViewController {
                 url: model.url,
                 title: model.title.trimmingCharacters(in: .whitespacesAndNewlines),
                 category: model.category,
-                note: model.note))
+                note: model.note,
+                recognizedText: model.recognizedText.isEmpty ? nil : model.recognizedText))
         extensionContext?.completeRequest(returningItems: nil)
     }
 
@@ -51,10 +53,16 @@ final class ShareModel: ObservableObject {
     @Published var title = ""
     @Published var category = "core"
     @Published var note = ""
+    /// OCR text of shared screenshots.
+    @Published var recognizedText = ""
+    @Published var imageCount = 0
     @Published var loading = true
+
+    var canSave: Bool { !loading && !(url.isEmpty && recognizedText.isEmpty && note.isEmpty) }
 
     func load(from items: [NSExtensionItem]) async {
         var sharedText = ""
+        var images: [Data] = []
         for item in items {
             if let text = item.attributedContentText?.string, !text.isEmpty, sharedText.isEmpty {
                 sharedText = text
@@ -73,16 +81,34 @@ final class ShareModel: ObservableObject {
                     if url.isEmpty, let found = Self.firstLink(in: text) { url = found }
                     if sharedText.isEmpty { sharedText = text }
                 }
+                if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier),
+                    let data = await Self.imageData(from: provider)
+                {
+                    images.append(data)
+                }
             }
         }
+        imageCount = images.count
+        recognizedText = await TextRecognizer.text(inImageData: images)
 
         // Shared text is often just the link itself – don't use it as a note then.
         let cleaned = sharedText.replacingOccurrences(of: url, with: "").trimmingCharacters(in: .whitespacesAndNewlines)
         if !cleaned.isEmpty { note = cleaned }
 
         title = await fetchTitle() ?? fallbackTitle()
-        category = Self.guessCategory(from: title + " " + note)
+        category = SharedStore.guessCategory(from: title + " " + note + " " + recognizedText)
         loading = false
+    }
+
+    /// Photos hands over a file URL, the screenshot editor a UIImage, some apps raw data.
+    private static func imageData(from provider: NSItemProvider) async -> Data? {
+        guard let item = try? await provider.loadItem(forTypeIdentifier: UTType.image.identifier) else { return nil }
+        switch item {
+        case let data as Data: return data
+        case let fileURL as URL: return try? Data(contentsOf: fileURL)
+        case let image as UIImage: return image.pngData()
+        default: return nil
+        }
     }
 
     private func fetchTitle() async -> String? {
@@ -106,6 +132,7 @@ final class ShareModel: ObservableObject {
         if host.contains("instagram") { return "Übung von Instagram" }
         if host.contains("youtu") { return "Übung von YouTube" }
         if host.contains("tiktok") { return "Übung von TikTok" }
+        if !recognizedText.isEmpty { return "Übungen aus Screenshot" }
         return "Neue Übung"
     }
 
@@ -113,21 +140,6 @@ final class ShareModel: ObservableObject {
         let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
         let range = NSRange(text.startIndex..., in: text)
         return detector?.firstMatch(in: text, options: [], range: range)?.url?.absoluteString
-    }
-
-    private static func guessCategory(from text: String) -> String {
-        let lowered = text.lowercased()
-        if ["faszie", "foam", "roller", "rolle", "ausroll"].contains(where: { lowered.contains($0) }) {
-            return "faszien"
-        }
-        if ["dehn", "stretch"].contains(where: { lowered.contains($0) }) { return "dehnen" }
-        if ["mobil", "yoga", "flexib"].contains(where: { lowered.contains($0) }) { return "mobility" }
-        if ["balance", "stabi", "einbein", "single leg", "squat", "lunge", "knie", "fuß", "hüfte", "hip"].contains(
-            where: { lowered.contains($0) })
-        {
-            return "stabi"
-        }
-        return "core"
     }
 }
 
@@ -155,12 +167,33 @@ struct ShareFormView: View {
                 } footer: {
                     Text("Skizze und Beschreibung kannst du später in der App ergänzen.")
                 }
+                if model.imageCount > 0 {
+                    Section {
+                        if model.recognizedText.isEmpty {
+                            Text("Im Bild war kein Text zu erkennen.")
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Text(model.recognizedText)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(8)
+                        }
+                    } header: {
+                        Text("Text aus \(model.imageCount == 1 ? "dem Screenshot" : "den Screenshots")")
+                    } footer: {
+                        Text("Die App liest daraus die einzelnen Übungen aus – du wählst dann, welche du übernimmst.")
+                    }
+                }
                 Section("Link") {
                     if model.loading && model.url.isEmpty {
                         ProgressView()
                     } else if model.url.isEmpty {
-                        Text("Kein Link gefunden – bitte direkt aus der App teilen.")
-                            .foregroundStyle(.secondary)
+                        Text(
+                            model.imageCount > 0
+                                ? "Kein Link – die Übungen werden ohne Quelle gespeichert."
+                                : "Kein Link gefunden – bitte direkt aus der App teilen."
+                        )
+                        .foregroundStyle(.secondary)
                     } else {
                         Text(model.url)
                             .font(.footnote)
@@ -177,7 +210,7 @@ struct ShareFormView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Sichern", action: onSave)
-                        .disabled(model.url.isEmpty || model.loading)
+                        .disabled(!model.canSave)
                 }
             }
             .tint(.orange)

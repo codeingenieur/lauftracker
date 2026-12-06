@@ -198,11 +198,18 @@ enum ExerciseLibrary {
 
 /// Picks up exercises saved via the share button (share extension).
 enum ShareImporter {
+    /// Plain links become exercises right away. Shares with screenshot text or a caption are returned
+    /// instead, so the user can pick the individual exercises in `ImportReviewView`.
     @MainActor
-    @discardableResult
-    static func importPending(into context: ModelContext) -> Int {
-        let pending = SharedStore.takeAll()
-        for share in pending {
+    static func importPending(into context: ModelContext) -> (imported: Int, toReview: [ImportSource]) {
+        var toReview: [ImportSource] = []
+        var imported = 0
+        for share in SharedStore.takeAll() {
+            if let source = ImportSource(share: share) {
+                toReview.append(source)
+                continue
+            }
+            imported += 1
             let category = ExerciseCategory(rawValue: share.category) ?? .core
             context.insert(
                 Exercise(
@@ -213,7 +220,7 @@ enum ShareImporter {
                     sourceURL: share.url,
                     isNew: true))
         }
-        if !pending.isEmpty { try? context.save() }
-        return pending.count
+        if imported > 0 { try? context.save() }
+        return (imported, toReview)
     }
 }

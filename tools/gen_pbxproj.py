@@ -19,7 +19,7 @@ APP_FILES = sorted(
     f for f in os.listdir(os.path.join(ROOT, "LaufTracker"))
     if f.endswith(".swift")
 )
-SHARED_FILES = ["SharedStore.swift"]
+SHARED_FILES = ["SharedStore.swift", "TextRecognizer.swift"]
 EXT_FILES = ["ShareViewController.swift"]
 
 _counter = itertools.count(1)

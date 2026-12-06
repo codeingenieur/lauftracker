@@ -27,6 +27,10 @@
 		4C1C00000000000000000043 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000042 /* Assets.xcassets */; };
 		4C1C00000000000000000046 /* Health.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000044 /* Health.swift */; };
 		4C1C00000000000000000047 /* HealthViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000045 /* HealthViews.swift */; };
+		4C1C00000000000000000049 /* TextRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000048 /* TextRecognizer.swift */; };
+		4C1C0000000000000000004A /* TextRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000048 /* TextRecognizer.swift */; };
+		4C1C0000000000000000004C /* ExerciseImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C0000000000000000004B /* ExerciseImport.swift */; };
+		4C1C0000000000000000004E /* ImportReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C0000000000000000004D /* ImportReviewView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -78,6 +82,9 @@
 		4C1C00000000000000000042 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4C1C00000000000000000044 /* Health.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Health.swift; sourceTree = "<group>"; };
 		4C1C00000000000000000045 /* HealthViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthViews.swift; sourceTree = "<group>"; };
+		4C1C00000000000000000048 /* TextRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognizer.swift; sourceTree = "<group>"; };
+		4C1C0000000000000000004B /* ExerciseImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseImport.swift; sourceTree = "<group>"; };
+		4C1C0000000000000000004D /* ImportReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportReviewView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -113,11 +120,13 @@
 			isa = PBXGroup;
 			children = (
 				4C1C00000000000000000042 /* Assets.xcassets */,
+				4C1C0000000000000000004B /* ExerciseImport.swift */,
 				4C1C00000000000000000003 /* ExerciseLibrary.swift */,
 				4C1C00000000000000000004 /* ExercisesView.swift */,
 				4C1C00000000000000000044 /* Health.swift */,
 				4C1C00000000000000000045 /* HealthViews.swift */,
 				4C1C00000000000000000005 /* HistoryView.swift */,
+				4C1C0000000000000000004D /* ImportReviewView.swift */,
 				4C1C00000000000000000006 /* LaufTrackerApp.swift */,
 				4C1C00000000000000000007 /* Models.swift */,
 				4C1C00000000000000000008 /* PlanView.swift */,
@@ -136,6 +145,7 @@
 			isa = PBXGroup;
 			children = (
 				4C1C00000000000000000010 /* SharedStore.swift */,
+				4C1C00000000000000000048 /* TextRecognizer.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -268,11 +278,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4C1C0000000000000000004C /* ExerciseImport.swift in Sources */,
 				4C1C00000000000000000016 /* ExerciseLibrary.swift in Sources */,
 				4C1C00000000000000000017 /* ExercisesView.swift in Sources */,
 				4C1C00000000000000000046 /* Health.swift in Sources */,
 				4C1C00000000000000000047 /* HealthViews.swift in Sources */,
 				4C1C00000000000000000018 /* HistoryView.swift in Sources */,
+				4C1C0000000000000000004E /* ImportReviewView.swift in Sources */,
 				4C1C00000000000000000019 /* LaufTrackerApp.swift in Sources */,
 				4C1C0000000000000000001A /* Models.swift in Sources */,
 				4C1C0000000000000000001B /* PlanView.swift in Sources */,
@@ -284,6 +296,7 @@
 				4C1C00000000000000000021 /* StatsView.swift in Sources */,
 				4C1C00000000000000000022 /* TrainingPlan.swift in Sources */,
 				4C1C00000000000000000023 /* SharedStore.swift in Sources */,
+				4C1C00000000000000000049 /* TextRecognizer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -293,6 +306,7 @@
 			files = (
 				4C1C00000000000000000024 /* ShareViewController.swift in Sources */,
 				4C1C00000000000000000025 /* SharedStore.swift in Sources */,
+				4C1C0000000000000000004A /* TextRecognizer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

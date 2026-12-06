@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftData
 import SwiftUI
 
@@ -6,6 +7,9 @@ struct ExercisesView: View {
     @Query(sort: [SortDescriptor(\Exercise.sortIndex), SortDescriptor(\Exercise.createdAt)])
     private var exercises: [Exercise]
     @State private var adding = false
+    @State private var pickedScreenshots: [PhotosPickerItem] = []
+    @State private var readingScreenshots = false
+    @State private var screenshotImport: ImportSource?
 
     var body: some View {
         NavigationStack {
@@ -34,18 +38,52 @@ struct ExercisesView: View {
             .navigationTitle("Übungen")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        adding = true
+                    Menu {
+                        Button {
+                            adding = true
+                        } label: {
+                            Label("Neue Übung", systemImage: "square.and.pencil")
+                        }
+                        PhotosPicker(selection: $pickedScreenshots, maxSelectionCount: 5, matching: .images) {
+                            Label("Aus Screenshots auslesen", systemImage: "text.viewfinder")
+                        }
                     } label: {
                         Image(systemName: "plus")
                     }
                     .accessibilityLabel("Übung hinzufügen")
                 }
             }
+            .overlay {
+                if readingScreenshots {
+                    ProgressView("Lese Screenshots …")
+                        .padding()
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                }
+            }
             .sheet(isPresented: $adding) {
                 ExerciseEditView(exercise: nil)
             }
+            .sheet(item: $screenshotImport) { source in
+                ImportReviewView(source: source)
+            }
+            .onChange(of: pickedScreenshots) { _, items in
+                guard !items.isEmpty else { return }
+                Task { await readScreenshots(items) }
+            }
         }
+    }
+
+    /// OCR on the picked screenshots, then the review sheet.
+    private func readScreenshots(_ items: [PhotosPickerItem]) async {
+        readingScreenshots = true
+        var images: [Data] = []
+        for item in items {
+            if let data = try? await item.loadTransferable(type: Data.self) { images.append(data) }
+        }
+        let text = await TextRecognizer.text(inImageData: images)
+        readingScreenshots = false
+        pickedScreenshots = []
+        screenshotImport = ImportSource(text: text)
     }
 }
 
@@ -55,7 +93,7 @@ struct ShareHint: View {
             Label("Übungen aus Instagram & YouTube übernehmen", systemImage: "square.and.arrow.down")
                 .font(.headline)
             Text(
-                "1. Beim Beitrag oder Video auf **Teilen** tippen.\n2. **LaufTracker** wählen – beim ersten Mal ganz rechts unter „Mehr“ aktivieren.\n3. Titel und Kategorie prüfen, **Sichern**.\n\nDie Übung erscheint hier mit Link zum Original. Eine passende Skizze wählst du unter „Bearbeiten“."
+                "1. Beim Beitrag oder Video auf **Teilen** tippen.\n2. **LaufTracker** wählen – beim ersten Mal ganz rechts unter „Mehr“ aktivieren.\n3. **Sichern** – die Übung erscheint hier mit Link zum Original.\n\n**Einzelne Übungen auslesen:** Mach einen Screenshot, auf dem die Übungsnamen zu sehen sind (Reel oder Beschreibung), und teile ihn an LaufTracker – oder tippe oben auf **+** → „Aus Screenshots auslesen“. Die App erkennt die Übungen und du hakst an, welche du übernimmst."
             )
             .font(.subheadline)
             .foregroundStyle(.secondary)

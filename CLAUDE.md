@@ -3,7 +3,8 @@
 Native iOS app (SwiftUI, SwiftData, iOS 17+) for preparing the half marathon
 **"Landshut läuft" on April 4, 2027**: GPS run tracking, a 17-week training plan, an exercise library
 (core, stability, stretching, mobility, foam roller), Apple Watch data via HealthKit, and a share extension
-that imports exercises from Instagram/YouTube. Personal use only, not on the App Store.
+that imports exercises from Instagram/YouTube – including individual exercises read from screenshots
+(OCR + Apple's on-device language model). Personal use only, not on the App Store.
 
 ## Language & style
 - **Talk to the user in German.** All in-app UI text is German (informal "du", short, friendly).
@@ -58,10 +59,13 @@ LaufTracker/                 App target
   Reminders.swift            Local notifications, always the next 30 days
   ExercisesView.swift        Library, detail, editing with sketch picker
   ExerciseLibrary.swift      Built-in exercises (versioned seeds) + ShareImporter
+  ExerciseImport.swift       ImportSource, ExerciseExtractor: text → exercises (FoundationModels, keyword fallback)
+  ImportReviewView.swift     Review sheet: tick/correct found exercises, flags weights and jumps
   Sketches.swift             Pose, SketchKind.suggest(for:), ExerciseSketchView (Canvas)
   SketchCatalog.swift        GENERATED – do not edit by hand
   Assets.xcassets/AppIcon    App icon "21,1", drawn by tools/icon/make_icon.swift
 Shared/SharedStore.swift     In the app AND the extension: buffer for shared exercises (app group UserDefaults)
+Shared/TextRecognizer.swift  In the app AND the extension: Vision OCR for screenshots
 ShareExtension/              Share extension (SwiftUI form, LinkPresentation for the title)
 Config/                      Info.plist (UIBackgroundModes only), entitlements (app group, HealthKit)
 scripts/                     build-sim.sh, install-device.sh, lint.sh
@@ -109,6 +113,10 @@ scripts/install-device.sh     # build + install on the connected iPhone + launch
   re-read on every launch. HealthKit has no padel type → a watch workout recorded as tennis/pickleball (racket
   sport) or "Other" on the padel day ticks off the plan session.
 - When sharing, Instagram usually provides only the link, no description; the title comes via LinkPresentation.
+  For the actual exercises the user shares a screenshot; OCR runs in the extension, only text goes to the app.
+- Exercise extraction uses FoundationModels (iOS 26+, Apple Intelligence on) behind `#available`; otherwise the
+  keyword heuristic. Test it on the Mac without an iPhone by compiling `ExerciseImport.swift` + `SharedStore.swift`
+  with a small `ExerciseCategory` stub (macOS has the same on-device model).
 - Original videos are only linked, never copied or embedded.
 - iOS allows at most 64 scheduled notifications → Reminders schedules 30 days and tops up on launch.
 - Location: "While Using" + `CLBackgroundActivitySession` is enough to record with the screen locked.

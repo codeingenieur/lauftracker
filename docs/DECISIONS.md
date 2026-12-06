@@ -21,6 +21,14 @@ Before acting on a new idea, check here whether it was already rejected or delib
 - **Importing exercises via the share button** (share extension). Instagram & co. don't allow reading saved posts
   automatically, so the user shares them one by one. (The alternative "send collected links to Claude" was not
   chosen.)
+- **Individual exercises from screenshots (Dec 6):** the user wanted the concrete exercises, not just a link.
+  The video itself can't be analyzed (it would have to be downloaded – rights, and Instagram doesn't hand it out),
+  and Instagram shares only the link, no caption. Chosen: the user shares a **screenshot** (or picks one under
+  "+"), Vision OCR reads the text on the phone, Apple's on-device language model (FoundationModels, iOS 26+, needs
+  Apple Intelligence) splits it into exercises, the user ticks and corrects them. Without Apple Intelligence a
+  line-based keyword heuristic is used. Exercises with weights or jumps are flagged and start unticked. The small
+  model's translations can drift, so the original name is kept in the details. Rejected for now: fetching YouTube
+  descriptions via the YouTube Data API (needs an API key).
 - **Static sketches** (start → end as stick figures) instead of an animated figure or text only. Original videos
   are only linked, never copied (rights, and technically not possible).
 - **"You plan for me":** Claude created the 17-week plan; the user only adjusts racket sport day, reminders and

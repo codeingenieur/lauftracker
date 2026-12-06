@@ -23,6 +23,8 @@ struct ContentView: View {
     @Query(sort: \Run.date) private var runs: [Run]
     @Environment(HealthStore.self) private var health
     @State private var tab = 0
+    /// Shared posts with screenshot text, reviewed one after another.
+    @State private var reviewQueue: [ImportSource] = []
 
     var body: some View {
         TabView(selection: $tab) {
@@ -44,6 +46,9 @@ struct ContentView: View {
                 .tag(4)
         }
         .tint(.orange)
+        .sheet(item: reviewBinding) { source in
+            ImportReviewView(source: source)
+        }
         .task {
             ExerciseLibrary.seedIfNeeded(context)
             importShares()
@@ -65,8 +70,19 @@ struct ContentView: View {
 
     /// Imports exercises saved via the share button and switches to the exercises tab.
     private func importShares() {
-        if ShareImporter.importPending(into: context) > 0 {
+        let result = ShareImporter.importPending(into: context)
+        reviewQueue += result.toReview
+        if result.imported > 0 || !result.toReview.isEmpty {
             tab = 2
         }
+    }
+
+    /// The first queued review; dismissing it moves on to the next.
+    private var reviewBinding: Binding<ImportSource?> {
+        Binding(
+            get: { reviewQueue.first },
+            set: { newValue in
+                if newValue == nil, !reviewQueue.isEmpty { reviewQueue.removeFirst() }
+            })
     }
 }
