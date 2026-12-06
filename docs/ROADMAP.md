@@ -1,8 +1,9 @@
 # Roadmap & Ideen
 
 ## Jetzt
-- [ ] Erster Xcode-Build von Plan/Übungen/Teilen-Erweiterung, Compilerfehler beheben (siehe CLAUDE.md)
-- [ ] Auf dem iPhone testen: Plan-Tab, Übungen-Tab, Teilen aus Instagram/YouTube, Erinnerungen
+- [x] Erster Xcode-Build von Plan/Übungen/Teilen-Erweiterung – grün ohne Fehler (6.12.2026)
+- [x] Auf dem iPhone installiert, App Group mit kostenlosem Team ok
+- [ ] Mit dem Nutzer testen: Plan-Tab, Übungen-Tab, Teilen aus Instagram/YouTube, Erinnerungen
 - [ ] App-Icon (aktuell Standard-Icon)
 
 ## Danach (vom Nutzer noch nicht entschieden – erst fragen)

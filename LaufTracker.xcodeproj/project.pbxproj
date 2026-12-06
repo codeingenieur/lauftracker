@@ -42,10 +42,10 @@
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
-			name = "Embed Foundation Extensions";
 			files = (
-				4C1C00000000000000000026,
+				4C1C00000000000000000026 /* ShareExtension.appex in Embed Foundation Extensions */,
 			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -95,30 +95,30 @@
 		4C1C00000000000000000027 = {
 			isa = PBXGroup;
 			children = (
-				4C1C00000000000000000028,
-				4C1C00000000000000000029,
-				4C1C0000000000000000002A,
-				4C1C0000000000000000002B,
-				4C1C0000000000000000002C,
+				4C1C00000000000000000028 /* LaufTracker */,
+				4C1C00000000000000000029 /* Shared */,
+				4C1C0000000000000000002A /* ShareExtension */,
+				4C1C0000000000000000002B /* Config */,
+				4C1C0000000000000000002C /* Products */,
 			);
 			sourceTree = "<group>";
 		};
 		4C1C00000000000000000028 /* LaufTracker */ = {
 			isa = PBXGroup;
 			children = (
-				4C1C00000000000000000003,
-				4C1C00000000000000000004,
-				4C1C00000000000000000005,
-				4C1C00000000000000000006,
-				4C1C00000000000000000007,
-				4C1C00000000000000000008,
-				4C1C00000000000000000009,
-				4C1C0000000000000000000A,
-				4C1C0000000000000000000B,
-				4C1C0000000000000000000C,
-				4C1C0000000000000000000D,
-				4C1C0000000000000000000E,
-				4C1C0000000000000000000F,
+				4C1C00000000000000000003 /* ExerciseLibrary.swift */,
+				4C1C00000000000000000004 /* ExercisesView.swift */,
+				4C1C00000000000000000005 /* HistoryView.swift */,
+				4C1C00000000000000000006 /* LaufTrackerApp.swift */,
+				4C1C00000000000000000007 /* Models.swift */,
+				4C1C00000000000000000008 /* PlanView.swift */,
+				4C1C00000000000000000009 /* RecordView.swift */,
+				4C1C0000000000000000000A /* Reminders.swift */,
+				4C1C0000000000000000000B /* RunTracker.swift */,
+				4C1C0000000000000000000C /* SketchCatalog.swift */,
+				4C1C0000000000000000000D /* Sketches.swift */,
+				4C1C0000000000000000000E /* StatsView.swift */,
+				4C1C0000000000000000000F /* TrainingPlan.swift */,
 			);
 			path = LaufTracker;
 			sourceTree = "<group>";
@@ -126,7 +126,7 @@
 		4C1C00000000000000000029 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
-				4C1C00000000000000000010,
+				4C1C00000000000000000010 /* SharedStore.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -134,9 +134,9 @@
 		4C1C0000000000000000002A /* ShareExtension */ = {
 			isa = PBXGroup;
 			children = (
-				4C1C00000000000000000011,
-				4C1C00000000000000000012,
-				4C1C00000000000000000013,
+				4C1C00000000000000000011 /* ShareViewController.swift */,
+				4C1C00000000000000000012 /* Info.plist */,
+				4C1C00000000000000000013 /* ShareExtension.entitlements */,
 			);
 			path = ShareExtension;
 			sourceTree = "<group>";
@@ -144,8 +144,8 @@
 		4C1C0000000000000000002B /* Config */ = {
 			isa = PBXGroup;
 			children = (
-				4C1C00000000000000000014,
-				4C1C00000000000000000015,
+				4C1C00000000000000000014 /* Info.plist */,
+				4C1C00000000000000000015 /* LaufTracker.entitlements */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -153,8 +153,8 @@
 		4C1C0000000000000000002C /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				4C1C00000000000000000001,
-				4C1C00000000000000000002,
+				4C1C00000000000000000001 /* LaufTracker.app */,
+				4C1C00000000000000000002 /* ShareExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -164,30 +164,30 @@
 /* Begin PBXNativeTarget section */
 		4C1C0000000000000000002D /* LaufTracker */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 4C1C0000000000000000003A;
+			buildConfigurationList = 4C1C0000000000000000003A /* Build configuration list for PBXNativeTarget "LaufTracker" */;
 			buildPhases = (
-				4C1C00000000000000000030,
-				4C1C00000000000000000031,
-				4C1C00000000000000000032,
-				4C1C00000000000000000033,
+				4C1C00000000000000000030 /* Sources */,
+				4C1C00000000000000000031 /* Frameworks */,
+				4C1C00000000000000000032 /* Resources */,
+				4C1C00000000000000000033 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				4C1C00000000000000000038,
+				4C1C00000000000000000038 /* PBXTargetDependency */,
 			);
 			name = LaufTracker;
 			productName = LaufTracker;
-			productReference = 4C1C00000000000000000001;
+			productReference = 4C1C00000000000000000001 /* LaufTracker.app */;
 			productType = "com.apple.product-type.application";
 		};
 		4C1C0000000000000000002E /* ShareExtension */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 4C1C0000000000000000003B;
+			buildConfigurationList = 4C1C0000000000000000003B /* Build configuration list for PBXNativeTarget "ShareExtension" */;
 			buildPhases = (
-				4C1C00000000000000000034,
-				4C1C00000000000000000035,
-				4C1C00000000000000000036,
+				4C1C00000000000000000034 /* Sources */,
+				4C1C00000000000000000035 /* Frameworks */,
+				4C1C00000000000000000036 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -195,7 +195,7 @@
 			);
 			name = ShareExtension;
 			productName = ShareExtension;
-			productReference = 4C1C00000000000000000002;
+			productReference = 4C1C00000000000000000002 /* ShareExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -216,7 +216,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 4C1C00000000000000000039;
+			buildConfigurationList = 4C1C00000000000000000039 /* Build configuration list for PBXProject "LaufTracker" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = de;
 			hasScannedForEncodings = 0;
@@ -226,12 +226,12 @@
 				Base,
 			);
 			mainGroup = 4C1C00000000000000000027;
-			productRefGroup = 4C1C0000000000000000002C;
+			productRefGroup = 4C1C0000000000000000002C /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				4C1C0000000000000000002D,
-				4C1C0000000000000000002E,
+				4C1C0000000000000000002D /* LaufTracker */,
+				4C1C0000000000000000002E /* ShareExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -258,20 +258,20 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4C1C00000000000000000016,
-				4C1C00000000000000000017,
-				4C1C00000000000000000018,
-				4C1C00000000000000000019,
-				4C1C0000000000000000001A,
-				4C1C0000000000000000001B,
-				4C1C0000000000000000001C,
-				4C1C0000000000000000001D,
-				4C1C0000000000000000001E,
-				4C1C0000000000000000001F,
-				4C1C00000000000000000020,
-				4C1C00000000000000000021,
-				4C1C00000000000000000022,
-				4C1C00000000000000000023,
+				4C1C00000000000000000016 /* ExerciseLibrary.swift in Sources */,
+				4C1C00000000000000000017 /* ExercisesView.swift in Sources */,
+				4C1C00000000000000000018 /* HistoryView.swift in Sources */,
+				4C1C00000000000000000019 /* LaufTrackerApp.swift in Sources */,
+				4C1C0000000000000000001A /* Models.swift in Sources */,
+				4C1C0000000000000000001B /* PlanView.swift in Sources */,
+				4C1C0000000000000000001C /* RecordView.swift in Sources */,
+				4C1C0000000000000000001D /* Reminders.swift in Sources */,
+				4C1C0000000000000000001E /* RunTracker.swift in Sources */,
+				4C1C0000000000000000001F /* SketchCatalog.swift in Sources */,
+				4C1C00000000000000000020 /* Sketches.swift in Sources */,
+				4C1C00000000000000000021 /* StatsView.swift in Sources */,
+				4C1C00000000000000000022 /* TrainingPlan.swift in Sources */,
+				4C1C00000000000000000023 /* SharedStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -279,8 +279,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4C1C00000000000000000024,
-				4C1C00000000000000000025,
+				4C1C00000000000000000024 /* ShareViewController.swift in Sources */,
+				4C1C00000000000000000025 /* SharedStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -302,20 +302,20 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				COPY_PHASE_STRIP = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu17;
-				GCC_NO_COMMON_BLOCKS = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				SDKROOT = iphoneos;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
 				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -328,13 +328,13 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				SDKROOT = iphoneos;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				VALIDATE_PRODUCT = YES;
 			};
@@ -346,6 +346,7 @@
 				CODE_SIGN_ENTITLEMENTS = Config/LaufTracker.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = M39X6NMC36;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
@@ -375,6 +376,7 @@
 				CODE_SIGN_ENTITLEMENTS = Config/LaufTracker.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = M39X6NMC36;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
@@ -404,6 +406,7 @@
 				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = M39X6NMC36;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ShareExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LaufTracker;
@@ -428,6 +431,7 @@
 				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = M39X6NMC36;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ShareExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LaufTracker;

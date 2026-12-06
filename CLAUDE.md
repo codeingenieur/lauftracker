@@ -7,14 +7,11 @@ Instagram/YouTube übernommen werden. Nur für den eigenen Gebrauch, kein App St
 
 **Sprache:** Mit dem Nutzer Deutsch sprechen. Alle UI-Texte auf Deutsch (du-Form, kurz, freundlich).
 
-## ⚠️ Erste Aufgabe nach dem Umzug
-Version 1 (nur Laufen) lief bereits auf dem iPhone. Plan, Übungen, Teilen-Erweiterung, Faszienrolle und
-Stufen wurden **ohne Xcode** geschrieben – Syntax geprüft, Planlogik auf Linux getestet, aber **nie mit dem
-iOS-SDK kompiliert**. Daher zuerst:
-1. `scripts/build-sim.sh` → Compilerfehler beheben, bis der Build grün ist.
-2. `scripts/install-device.sh` → auf dem iPhone installieren; beim ersten Signieren der ShareExtension
-   prüfen, ob die App Group mit dem persönlichen Team registriert werden kann (siehe „Bekannte Grenzen“).
-3. Kurz mit dem Nutzer durchklicken: Plan-Tab, Übungen-Tab, Teilen aus Instagram.
+## Stand (6. Dezember 2026)
+- Erster Xcode-Build (Xcode 27.2, iOS 27.2) war **auf Anhieb grün – keine Fehler, keine Warnungen**.
+  App inkl. Plan, Übungen und Teilen-Erweiterung läuft auf dem iPhone.
+- **App Group funktioniert mit dem kostenlosen persönlichen Team** (Team-ID `M39X6NMC36`, in der Projektdatei eingetragen).
+- Noch offen: mit dem Nutzer Plan-Tab, Übungen-Tab und Teilen aus Instagram/YouTube durchtesten.
 
 ## Nutzer & Trainingskontext (für fachliche Entscheidungen)
 - Laufeinsteiger, spielt 1× pro Woche Tennis (Tag in der App einstellbar, Standard Mittwoch).
@@ -78,9 +75,8 @@ scripts/install-device.sh     # Bauen + aufs angeschlossene iPhone + starten (Te
   Nach Änderungen an `TrainingPlan.swift` laufen lassen; bei neuen Exercise-Feldern `tools/plantest/Stubs.swift` mitziehen.
 
 ## Bekannte Grenzen
-- **App Group mit kostenlosem Team:** sollte gehen. Falls Xcode „Personal development teams … do not support
-  App Groups“ meldet: dem Nutzer Optionen nennen (Entwickler-Account 99 €/Jahr, oder Alternative ohne App Group,
-  z. B. Import über die Zwischenablage) – nicht stillschweigend die Erweiterung entfernen.
+- **App Group mit kostenlosem Team:** funktioniert (getestet 6.12.2026). Kostenlose Teams dürfen nur eine
+  begrenzte Zahl App-IDs pro Woche registrieren – keine weiteren Targets/Bundle-IDs ohne Not anlegen.
 - Instagram liefert beim Teilen meist nur den Link, keine Beschreibung; der Titel kommt per LinkPresentation.
 - Originalvideos werden nur verlinkt, nie kopiert oder eingebettet.
 - iOS erlaubt max. 64 geplante Mitteilungen → Reminders plant 30 Tage und füllt beim Öffnen nach.
