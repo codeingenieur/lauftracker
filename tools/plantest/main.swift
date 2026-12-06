@@ -1,7 +1,15 @@
 // Druckt den kompletten Plan und die Übungsauswahl – zum Prüfen von Änderungen an TrainingPlan.swift.
 import Foundation
 
-let tennis: Int? = CommandLine.arguments.count > 1 ? Int(CommandLine.arguments[1]) : 2
+// Ohne Argumente: Standard der App. Sonst: Tag (0 = Mo … 6 = So, -1 = keiner) [14-täglich: Parität 0/1]
+let args = CommandLine.arguments
+var sport = RacketSport.standard
+if args.count > 1 {
+    let day = Int(args[1]) ?? -1
+    sport.weekday = (0...6).contains(day) ? day : nil
+    sport.everyOtherWeek = args.count > 2
+    sport.parity = args.count > 2 ? (Int(args[2]) ?? 0) : 0
+}
 let formatter = DateFormatter()
 formatter.dateFormat = "EE dd.MM."
 formatter.locale = Locale(identifier: "de_DE")
@@ -15,8 +23,9 @@ for (i, c) in ["Wade dehnen", "Beinrückseite dehnen", "Hüftbeuger dehnen"].enu
 for (i, c) in ["Waden ausrollen", "Gesäß ausrollen"].enumerated() { library.append(Exercise(c, .faszien, true, 110 + i)) }
 library.append(Exercise("Eigene Insta-Übung", .core, false, 1000))
 
-print("Tennistag:", tennis.map { TrainingPlan.weekdayNames[$0] } ?? "keiner")
-for week in TrainingPlan.weeks(tennisDay: tennis, racePace: "5:27") {
+print("\(sport.name):", sport.weekday.map { TrainingPlan.weekdayNames[$0] } ?? "keiner",
+      sport.everyOtherWeek ? "(alle 2 Wochen, ab Woche \(sport.parity + 1))" : "(jede Woche)")
+for week in TrainingPlan.weeks(sport: sport, racePace: "5:27") {
     print("\nWoche \(week.index + 1) · \(week.phase) – \(week.focus)")
     for s in week.sessions {
         let names = TrainingPlan.exercises(for: s, from: library).map(\.title).joined(separator: ", ")

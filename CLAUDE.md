@@ -20,7 +20,8 @@ Instagram/YouTube übernommen werden. Nur für den eigenen Gebrauch, kein App St
 - `docs/TRAININGSPLAN.md` – Aufbau des 17-Wochen-Plans. `docs/ROADMAP.md` – offene Ideen.
 
 ## Nutzer & Trainingskontext (für fachliche Entscheidungen)
-- Laufeinsteiger, spielt 1× pro Woche Tennis (Tag in der App einstellbar, Standard Mittwoch).
+- Laufeinsteiger, spielt seit Dezember 2026 **alle zwei Wochen montags Padel** (erster Termin 7.12.2026; vorher
+  1× pro Woche Tennis). Sportart, Tag und Rhythmus in der App einstellbar (`RacketSport`), Standard = Padel 14-täglich Mo.
 - Wunschzeit war 1:30 h – mit ihm besprochen, dass das im ersten Halbmarathon unrealistisch ist.
   Planziel **1:55 h** (Ziel-Pace 5:27 /km), Zielzeit in der App änderbar. 1:30 h ist ein Ziel für 2028.
 - **Keine Gewichte, kein Zugang dazu.** Nur Eigengewicht, Sofa/Stuhl, Treppe, Wand und eine **Faszienrolle**.
@@ -77,7 +78,7 @@ scripts/install-device.sh     # Bauen + aufs angeschlossene iPhone + starten (Te
   `SessionDone.key == PlanSession.id` ("yyyy-MM-dd-kind"). Wer Wochen/Arten ändert, prüft, dass alte Häkchen
   nicht auf andere Einheiten rutschen. Details und Begründungen: `docs/TRAININGSPLAN.md`.
 - Swift-5-Sprachmodus, Deployment Target iOS 17.0, keine externen Abhängigkeiten.
-- Planlogik ohne iPhone prüfen: `tools/plantest/run.sh [Tennistag]` druckt alle 17 Wochen inkl. Übungsauswahl.
+- Planlogik ohne iPhone prüfen: `tools/plantest/run.sh [Tag [Parität]]` (ohne Argumente = App-Standard) druckt alle 17 Wochen inkl. Übungsauswahl.
   Nach Änderungen an `TrainingPlan.swift` laufen lassen; bei neuen Exercise-Feldern `tools/plantest/Stubs.swift` mitziehen.
 
 ## Bekannte Grenzen

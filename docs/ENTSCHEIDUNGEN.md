@@ -26,7 +26,8 @@ Bei neuen Ideen zuerst hier schauen, ob etwas schon verworfen oder bewusst so en
   Zielzeit an.
 - **Ausstattung:** keine Gewichte (kein Zugang), nur Eigengewicht und Faszienrolle.
 - **Kein Springseil, keine Sprungübungen.**
-- **Tennistag:** vom Nutzer noch nicht genannt → Standard Mittwoch, in der App einstellbar.
+- **Tennis → Padel (6.12.):** spielt aktuell nur noch alle zwei Wochen montags Padel, ab 7.12. Plan unterstützt
+  dafür Sportart + 14-täglichen Rhythmus; Intervalle wandern in Padel-Wochen auf Donnerstag.
 
 ## Technische Entscheidungen
 - iOS 17 als Minimum, SwiftUI + SwiftData, keine externen Abhängigkeiten, Swift-5-Sprachmodus.
@@ -48,6 +49,5 @@ Bei neuen Ideen zuerst hier schauen, ob etwas schon verworfen oder bewusst so en
 
 ## Offene Punkte aus dem Chat
 - Mit dem Nutzer testen: Plan-Tab, Übungen-Tab, Teilen aus Instagram/YouTube, Erinnerungen.
-- Tennistag erfragen und in der App einstellen lassen.
 - Nach dem 5-km-Test (31.1.) und 10-km-Test (7.3.): Zielzeit gemeinsam anpassen.
 - Weitere Ideen siehe `docs/ROADMAP.md`.

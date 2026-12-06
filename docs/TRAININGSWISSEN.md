@@ -40,7 +40,9 @@ Planänderungen und Antworten auf Trainingsfragen – damit die Beratung konsist
 - Ab Mitte Januar 1× pro Woche (z. B. 6–8 × 400 m oder 4–5 × 1000 m zügig, nicht maximal, 2–3 Min. Trabpause,
   je 10–15 Min. ein- und auslaufen). Ab März längere Abschnitte im Renntempo (z. B. 3 × 3 km).
 - Intervalle **ersetzen** eine lockere Einheit, sie kommen nicht obendrauf.
-- Nicht am Tag nach Tennis – sonst zu viel Intensität am Stück.
+- Nicht am Tag nach Tennis/Padel – sonst zu viel Intensität am Stück.
+- Seit Dezember 2026 nur noch alle zwei Wochen Padel statt wöchentlich Tennis → weniger intensive Reize von außen;
+  das spricht nicht für früher Intervalle, eher dafür, die lockeren Läufe konsequent locker zu halten.
 
 ## Kraft, Stabilität, Beweglichkeit
 - **Krafttraining ist der wirksame Verletzungsschutz**; Dehnen ist kaum als Schutz belegt, aber gut für

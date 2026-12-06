@@ -21,7 +21,7 @@ enum Reminders {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "remindersOn") else { return }
         let minutes = defaults.object(forKey: "reminderMinutes") as? Int ?? 18 * 60
-        let tennis = defaults.object(forKey: "tennisWeekday") as? Int ?? 2
+        let sport = RacketSport.load(defaults)
         let target = defaults.object(forKey: "targetSeconds") as? Double ?? 6900
         let racePace = Fmt.pace(target / 21.0975)
 
@@ -29,7 +29,7 @@ enum Reminders {
         let today = calendar.startOfDay(for: Date())
         for offset in 0..<30 {
             guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
-            let sessions = TrainingPlan.sessions(on: day, tennisDay: tennis >= 0 ? tennis : nil, racePace: racePace)
+            let sessions = TrainingPlan.sessions(on: day, sport: sport, racePace: racePace)
                 .filter { $0.kind != .stretch && $0.kind != .recovery }
             guard !sessions.isEmpty else { continue }
 

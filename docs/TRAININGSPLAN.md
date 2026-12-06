@@ -1,21 +1,25 @@
 # Trainingsplan „Landshut läuft“ (4. April 2027)
 
 17 Wochen, Start Montag 7. Dezember 2026. Ziel: sicher und gesund ankommen, Planziel 1:55 h (5:27 /km).
-Ausgangslage: Laufeinsteiger, 1× Woche Tennis, Training nur mit Eigengewicht und Faszienrolle.
+Ausgangslage: Laufeinsteiger, seit Dezember 2026 alle zwei Wochen montags Padel (vorher 1× Woche Tennis),
+Training nur mit Eigengewicht und Faszienrolle.
 
 ## Wochengerüst
 | Tag | Einheit |
 |-----|---------|
 | Mo  | Core & Stabi (20 Min., Entlastungswochen 15) |
 | Di  | Qualitätslauf (Lauf-Geh → Intervalle → Tempo → Renntempo) + Dehnen |
-| Mi  | frei bzw. Tennis |
+| Mi  | frei bzw. verdrängte Einheit |
 | Do  | lockerer Lauf + Dehnen |
 | Fr  | Core & Stabi |
 | Sa  | Mobilität & Faszienrolle |
 | So  | langer Lauf + Ausrollen & Dehnen |
 
-**Tennistag:** Fällt er auf einen belegten Tag, rutscht die Einheit auf Mittwoch. Tennis am Sonntag →
-langer Lauf am Samstag, Mobilität am Mittwoch. In der Rennwoche kein Tennis ab Freitag.
+**Tennis/Padel** (`RacketSport`): Sportart, Wochentag und Rhythmus (jede Woche oder alle 2 Wochen mit wählbarem
+ersten Termin) sind in der App einstellbar. Standard: Padel, Montag, alle 2 Wochen ab 7.12. (Planwochen 1, 3, 5 …).
+Fällt der Termin auf einen belegten Tag, rutscht die Einheit auf Mittwoch. Am Sonntag → langer Lauf am Samstag,
+Mobilität am Mittwoch. Am Montag → Intervalle/Tempo tauschen von Dienstag auf Donnerstag (nie am Tag danach).
+In der Rennwoche kein Schlägersport am Montag und ab Freitag.
 
 ## Phasen
 | Wochen | Phase | Inhalt |
