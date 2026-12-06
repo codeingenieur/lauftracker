@@ -27,6 +27,8 @@ struct HealthWorkout: Identifiable, Hashable {
     let avgHR: Double?
     let maxHR: Double?
     let source: String
+    /// The app that wrote the workout – used to skip the runs this app wrote itself.
+    var bundleID: String = ""
 
     static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
@@ -152,7 +154,10 @@ final class HealthStore {
     var lastError: String?
     var isLoading = false
 
-    @ObservationIgnored private let store = HKHealthStore()
+    /// Guards `syncRuns`: launch and "run saved" may call it at the same time.
+    @ObservationIgnored var isSyncingRuns = false
+    /// Internal (not private) so `HealthWriter.swift` can write workouts.
+    @ObservationIgnored let store = HKHealthStore()
     /// Observed (not ignored) so views that analyze heart rate refresh after a reload.
     private var heartRates: [HRPoint] = []
 
@@ -196,7 +201,9 @@ final class HealthStore {
         let cal = Calendar.current
         let since = cal.date(byAdding: .day, value: -Self.workoutDays, to: now) ?? now
         do {
-            workouts = try await loadWorkouts(since: since)
+            // Runs this app wrote are already in the history from SwiftData – don't read them back.
+            let ownBundle = Bundle.main.bundleIdentifier
+            workouts = try await loadWorkouts(since: since).filter { $0.bundleID != ownBundle }
             let intervals = workouts.map(\.interval) + runs.filter { $0.end >= since }
             heartRates = try await loadHeartRates(in: intervals)
             vo2Max = try await loadValues(
@@ -231,7 +238,8 @@ final class HealthStore {
                     for: .kilocalorie()),
                 avgHR: hr?.averageQuantity()?.doubleValue(for: Self.bpm),
                 maxHR: hr?.maximumQuantity()?.doubleValue(for: Self.bpm),
-                source: workout.sourceRevision.source.name)
+                source: workout.sourceRevision.source.name,
+                bundleID: workout.sourceRevision.source.bundleIdentifier)
         }
     }
 

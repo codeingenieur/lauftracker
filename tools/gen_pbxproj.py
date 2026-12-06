@@ -232,6 +232,9 @@ APP_SETTINGS = TARGET_COMMON + [
     ("INFOPLIST_KEY_NSHealthShareUsageDescription",
      '"Liest deine Apple-Watch-Trainings, Puls und Cardiofitness, '
      'um Belastung und Fitness anzuzeigen."'),
+    ("INFOPLIST_KEY_NSHealthUpdateUsageDescription",
+     '"Speichert deine in LaufTracker aufgezeichneten Läufe mit Strecke '
+     'in Apple Health."'),
     ("INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription",
      '"Zeichnet deine Laufstrecke auch bei gesperrtem Display auf."'),
     ("INFOPLIST_KEY_UIApplicationSceneManifest_Generation", "YES"),

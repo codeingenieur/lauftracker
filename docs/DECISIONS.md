@@ -34,6 +34,10 @@ Before acting on a new idea, check here whether it was already rejected or delib
 - **"You plan for me":** Claude created the 17-week plan; the user only adjusts racket sport day, reminders and
   target time.
 - **Equipment:** bodyweight and a foam roller; **one adjustable dumbbell, 3–10 kg** (mentioned Dec 6 – earlier we assumed no weights).
+- **Runs go to Apple Health (Dec 6):** the user starts runs in the app and wants them in Health; padel and other
+  sports are started on the watch, not in the app. So the app writes only its own runs (outdoor running workout
+  with route, pause events, distance and an energy estimate of 1 kcal/kg/km) and doesn't read them back. Runs
+  that overlap a watch running workout are not written, to avoid doubled rings.
 - **Instagram folder "Dehnenundso" (Dec 6):** the user wanted all saved reels judged. Done with Playwright in a
   private Chromium profile (the user logged in by hand; profile deleted afterwards). **Never change anything in the user's
   Instagram** (no unsaving, moving or deleting) – reels only ever become exercises in the app: caption + 8 frames per reel,

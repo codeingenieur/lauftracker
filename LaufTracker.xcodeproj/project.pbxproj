@@ -32,6 +32,7 @@
 		4C1C0000000000000000004C /* ExerciseImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C0000000000000000004B /* ExerciseImport.swift */; };
 		4C1C0000000000000000004E /* ImportReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C0000000000000000004D /* ImportReviewView.swift */; };
 		4C1C00000000000000000050 /* PlanSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C0000000000000000004F /* PlanSettingsView.swift */; };
+		4C1C00000000000000000052 /* HealthWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1C00000000000000000051 /* HealthWriter.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -87,6 +88,7 @@
 		4C1C0000000000000000004B /* ExerciseImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseImport.swift; sourceTree = "<group>"; };
 		4C1C0000000000000000004D /* ImportReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportReviewView.swift; sourceTree = "<group>"; };
 		4C1C0000000000000000004F /* PlanSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanSettingsView.swift; sourceTree = "<group>"; };
+		4C1C00000000000000000051 /* HealthWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthWriter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -127,6 +129,7 @@
 				4C1C00000000000000000004 /* ExercisesView.swift */,
 				4C1C00000000000000000044 /* Health.swift */,
 				4C1C00000000000000000045 /* HealthViews.swift */,
+				4C1C00000000000000000051 /* HealthWriter.swift */,
 				4C1C00000000000000000005 /* HistoryView.swift */,
 				4C1C0000000000000000004D /* ImportReviewView.swift */,
 				4C1C00000000000000000006 /* LaufTrackerApp.swift */,
@@ -286,6 +289,7 @@
 				4C1C00000000000000000017 /* ExercisesView.swift in Sources */,
 				4C1C00000000000000000046 /* Health.swift in Sources */,
 				4C1C00000000000000000047 /* HealthViews.swift in Sources */,
+				4C1C00000000000000000052 /* HealthWriter.swift in Sources */,
 				4C1C00000000000000000018 /* HistoryView.swift in Sources */,
 				4C1C0000000000000000004E /* ImportReviewView.swift in Sources */,
 				4C1C00000000000000000019 /* LaufTrackerApp.swift in Sources */,
@@ -383,6 +387,7 @@
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LaufTracker;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Liest deine Apple-Watch-Trainings, Puls und Cardiofitness, um Belastung und Fitness anzuzeigen.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Speichert deine in LaufTracker aufgezeichneten Läufe mit Strecke in Apple Health.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Zeichnet deine Laufstrecke auch bei gesperrtem Display auf.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Zeichnet deine Laufstrecke auf.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -415,6 +420,7 @@
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LaufTracker;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Liest deine Apple-Watch-Trainings, Puls und Cardiofitness, um Belastung und Fitness anzuzeigen.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Speichert deine in LaufTracker aufgezeichneten Läufe mit Strecke in Apple Health.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Zeichnet deine Laufstrecke auch bei gesperrtem Display auf.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Zeichnet deine Laufstrecke auf.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

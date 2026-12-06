@@ -54,6 +54,7 @@ struct ContentView: View {
             importShares()
             await Reminders.refresh()
             await health.refresh(runs: runs.map(\.interval))
+            await health.syncRuns(runs, context: context)
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
@@ -61,6 +62,8 @@ struct ContentView: View {
             Task {
                 await Reminders.refresh()
                 await health.refresh(runs: runs.map(\.interval))
+                // Catches a run whose write was skipped because a sync was already running.
+                await health.syncRuns(runs, context: context)
             }
         }
         .onChange(of: runs.count) { _, _ in

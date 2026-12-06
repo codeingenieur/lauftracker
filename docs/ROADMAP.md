@@ -12,9 +12,10 @@
 - [x] Read individual exercises from screenshots: OCR + Apple Intelligence, review sheet (2026-12-06)
 - [ ] Test with the user: share a real Instagram/YouTube screenshot, check the results
 - [x] Instagram folder "Dehnenundso" reviewed, 12 exercises imported (2026-12-06)
+- [x] App runs are written to Apple Health with route (2026-12-06)
 
 ## Later (not decided by the user yet – ask first)
-- Start runs directly on the watch, or write app runs to Apple Health
+- Start runs directly on the watch
 - Guided workout mode for core days: exercise by exercise with timer/countdown and voice
 - Live Activity on the lock screen during a run
 - YouTube description import via the YouTube Data API (needs a free API key)

@@ -50,9 +50,10 @@ LaufTracker/                 App target
   LaufTrackerApp.swift       App + TabView (Plan · Laufen · Übungen · Verlauf · Statistik), seeding/import on launch
   RunTracker.swift           GPS (CLLocationUpdate.liveUpdates + CLBackgroundActivitySession), pace, splits, voice
   RecordView / HistoryView / StatsView   History mixes app runs + watch workouts; stats include fitness/load
-  Health.swift               HealthStore (read-only): watch workouts, heart rate, resting HR, HRV, VO₂max;
+  Health.swift               HealthStore: reads watch workouts, heart rate, resting HR, HRV, VO₂max;
                              zones/TRIMP, VDOT prediction
   HealthViews.swift          Watch workout row/detail, heart-rate zones, stats sections for fitness + weekly load
+  HealthWriter.swift         Writes app runs to Apple Health (workout, route, pauses, energy), skips watch duplicates
   Models.swift               SwiftData: Run, Exercise, SessionDone; ExerciseCategory; Fmt (formatting)
   TrainingPlan.swift         Plan as a pure function (nothing stored), racket-sport logic, exercise picks per session
   PlanView.swift             Plan tab: one row per day (main task + add-ons like stretching), session detail
@@ -110,7 +111,8 @@ scripts/install-device.sh     # build + install on the connected iPhone + launch
 ## Known limitations
 - **App group with the free team:** works (tested 2026-12-06). Free teams may only register a limited number of
   app IDs per week – don't add targets/bundle IDs without a good reason.
-- **HealthKit with the free team:** works (2026-12-06), read-only. Health data is not stored in SwiftData but
+- **HealthKit with the free team:** works (2026-12-06). Reads watch data; writes only runs recorded in the app
+  (`HealthWriter.swift`, with route) – other sports are started on the watch. Health data is not stored in SwiftData but
   re-read on every launch. HealthKit has no padel type → a watch workout recorded as tennis/pickleball (racket
   sport) or "Other" on the padel day ticks off the plan session.
 - When sharing, Instagram usually provides only the link, no description; the title comes via LinkPresentation.

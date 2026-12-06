@@ -22,6 +22,9 @@ final class Run {
     /// Seconds per full kilometer.
     var splits: [Double] = []
     @Attribute(.externalStorage) var routeData: Data = Data()
+    /// Id of the workout written to Apple Health; empty = not written yet,
+    /// `HealthStore.skippedDuplicate` = covered by a watch workout.
+    var healthWorkoutID: String = ""
 
     init(date: Date, distance: Double, duration: Double, route: [RoutePoint], splits: [Double]) {
         self.date = date

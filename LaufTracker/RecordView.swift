@@ -6,6 +6,7 @@ import UIKit
 struct RecordView: View {
     @Environment(RunTracker.self) private var tracker
     @Environment(\.modelContext) private var context
+    @Environment(HealthStore.self) private var health
     @AppStorage("voiceOff") private var voiceOff = false
     @AppStorage("targetSeconds") private var targetSeconds = 6900.0  // 1:55:00
 
@@ -199,6 +200,7 @@ struct RecordView: View {
             context.insert(run)
             try? context.save()
             savedRun = run
+            Task { await health.syncRuns([run], context: context) }
         } else {
             tooShort = true
         }
