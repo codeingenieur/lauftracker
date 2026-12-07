@@ -21,6 +21,12 @@ APP_FILES = sorted(
 )
 SHARED_FILES = ["SharedStore.swift", "TextRecognizer.swift"]
 EXT_FILES = ["ShareViewController.swift"]
+# Shared by the iPhone app and the watch app only (not the share extension).
+WATCH_SHARED_FILES = ["WatchLink.swift"]
+WATCH_FILES = sorted(
+    f for f in os.listdir(os.path.join(ROOT, "LaufTrackerWatch"))
+    if f.endswith(".swift")
+)
 
 _counter = itertools.count(1)
 
@@ -59,6 +65,12 @@ file_refs[EXT_PROD] = (
     f'explicitFileType = "wrapper.app-extension"; includeInIndex = 0; '
     f'path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; }};'
 )
+WATCH_PROD = new_id()
+file_refs[WATCH_PROD] = (
+    f'{WATCH_PROD} /* LaufTrackerWatch.app */ = {{isa = PBXFileReference; '
+    f'explicitFileType = wrapper.application; includeInIndex = 0; '
+    f'path = LaufTrackerWatch.app; sourceTree = BUILT_PRODUCTS_DIR; }};'
+)
 
 for name in APP_FILES:
     file_ref("LaufTracker", name, "sourcecode.swift")
@@ -72,6 +84,14 @@ file_ref("ShareExtension", "ShareExtension.entitlements",
 file_ref("Config", "Info.plist", "text.plist.xml")
 file_ref("Config", "LaufTracker.entitlements", "text.plist.entitlements")
 file_ref("LaufTracker", "Assets.xcassets", "folder.assetcatalog")
+for name in WATCH_SHARED_FILES:
+    file_ref("Shared", name, "sourcecode.swift")
+for name in WATCH_FILES:
+    file_ref("LaufTrackerWatch", name, "sourcecode.swift")
+file_ref("LaufTrackerWatch", "Assets.xcassets", "folder.assetcatalog")
+file_ref("LaufTrackerWatch", "Info.plist", "text.plist.xml")
+file_ref("LaufTrackerWatch", "LaufTrackerWatch.entitlements",
+         "text.plist.entitlements")
 
 # --- Build files -------------------------------------------------------------
 
@@ -91,6 +111,8 @@ def build_file(ref, name, phase_name, settings=""):
 app_sources = (
     [build_file(ref_ids[("LaufTracker", f)], f, "Sources") for f in APP_FILES]
     + [build_file(ref_ids[("Shared", f)], f, "Sources") for f in SHARED_FILES]
+    + [build_file(ref_ids[("Shared", f)], f, "Sources")
+       for f in WATCH_SHARED_FILES]
 )
 ext_sources = (
     [build_file(ref_ids[("ShareExtension", f)], f, "Sources")
@@ -104,6 +126,22 @@ app_resources = [
 embed = build_file(EXT_PROD, "ShareExtension.appex",
                    "Embed Foundation Extensions",
                    "settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; ")
+watch_sources = (
+    [build_file(ref_ids[("LaufTrackerWatch", f)], f, "Sources")
+     for f in WATCH_FILES]
+    + [build_file(ref_ids[("Shared", f)], f, "Sources")
+       for f in WATCH_SHARED_FILES]
+)
+watch_resources = [
+    build_file(ref_ids[("LaufTrackerWatch", "Assets.xcassets")],
+               "Assets.xcassets", "Resources"),
+]
+watch_embed = build_file(
+    WATCH_PROD, "LaufTrackerWatch.app", "Embed Watch Content",
+    "settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; ")
+(G_WATCH, WATCH_T, WATCH_SRC, WATCH_FW, WATCH_RES, APP_WATCH_EMBED,
+ WATCH_PROXY, WATCH_DEP, WATCH_LIST, WATCH_DEBUG, WATCH_RELEASE,
+ ) = [new_id() for _ in range(11)]
 
 (MAIN, G_APP, G_SHARED, G_EXT, G_CFG, G_PROD, APP_T, EXT_T, PROJ,
  APP_SRC, APP_FW, APP_RES, APP_EMBED, EXT_SRC, EXT_FW, EXT_RES,
@@ -255,17 +293,52 @@ EXT_SETTINGS = TARGET_COMMON + [
     ("PRODUCT_BUNDLE_IDENTIFIER", "de.tobias.lauftracker.share"),
     ("SKIP_INSTALL", "YES"),
 ]
+WATCH_SETTINGS = [
+    ("ASSETCATALOG_COMPILER_APPICON_NAME", "AppIcon"),
+    ("CODE_SIGN_ENTITLEMENTS",
+     "LaufTrackerWatch/LaufTrackerWatch.entitlements"),
+    ("CODE_SIGN_STYLE", "Automatic"),
+    ("CURRENT_PROJECT_VERSION", "1"),
+    ("GENERATE_INFOPLIST_FILE", "YES"),
+    ("INFOPLIST_FILE", "LaufTrackerWatch/Info.plist"),
+    ("INFOPLIST_KEY_CFBundleDisplayName", "LaufTracker"),
+    ("INFOPLIST_KEY_NSHealthShareUsageDescription",
+     '"Liest Puls, Distanz und Energie während deines Laufs."'),
+    ("INFOPLIST_KEY_NSHealthUpdateUsageDescription",
+     '"Speichert Läufe von der Uhr mit Strecke in Apple Health."'),
+    ("INFOPLIST_KEY_NSLocationWhenInUseUsageDescription",
+     '"Zeichnet deine Laufstrecke auf."'),
+    ("INFOPLIST_KEY_UISupportedInterfaceOrientations",
+     '"UIInterfaceOrientationPortrait '
+     'UIInterfaceOrientationPortraitUpsideDown"'),
+    ("INFOPLIST_KEY_WKCompanionAppBundleIdentifier", "de.tobias.lauftracker"),
+    ("INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp", "NO"),
+    ("LD_RUNPATH_SEARCH_PATHS",
+     plist_list("$(inherited)", "@executable_path/Frameworks")),
+    ("MARKETING_VERSION", "1.0"),
+    ("PRODUCT_BUNDLE_IDENTIFIER", "de.tobias.lauftracker.watchkitapp"),
+    ("PRODUCT_NAME", '"$(TARGET_NAME)"'),
+    ("SDKROOT", "watchos"),
+    ("SKIP_INSTALL", "YES"),
+    ("SWIFT_EMIT_LOC_STRINGS", "YES"),
+    ("SWIFT_VERSION", "5.0"),
+    ("TARGETED_DEVICE_FAMILY", "4"),
+    ("WATCHOS_DEPLOYMENT_TARGET", "10.0"),
+]
 
 
 def build_project(team):
     """Return the complete project.pbxproj text."""
     app = list(APP_SETTINGS)
     ext = list(EXT_SETTINGS)
+    watch = list(WATCH_SETTINGS)
     if team:
         app.append(("DEVELOPMENT_TEAM", team))
         ext.append(("DEVELOPMENT_TEAM", team))
+        watch.append(("DEVELOPMENT_TEAM", team))
     app.sort()
     ext.sort()
+    watch.sort()
 
     out = ["// !$*UTF8*$!\n{\n\tarchiveVersion = 1;\n\tclasses = {\n\t};\n"
            "\tobjectVersion = 56;\n\tobjects = {\n\n"]
@@ -280,6 +353,13 @@ def build_project(team):
 \t\t\tremoteGlobalIDString = {EXT_T};
 \t\t\tremoteInfo = ShareExtension;
 \t\t}};
+\t\t{WATCH_PROXY} /* PBXContainerItemProxy */ = {{
+\t\t\tisa = PBXContainerItemProxy;
+\t\t\tcontainerPortal = {PROJ} /* Project object */;
+\t\t\tproxyType = 1;
+\t\t\tremoteGlobalIDString = {WATCH_T};
+\t\t\tremoteInfo = LaufTrackerWatch;
+\t\t}};
 ''')
     out.append("/* End PBXContainerItemProxy section */\n\n"
                "/* Begin PBXCopyFilesBuildPhase section */\n")
@@ -287,6 +367,11 @@ def build_project(team):
                      "Embed Foundation Extensions", [embed],
                      '\t\t\tdstPath = "";\n\t\t\tdstSubfolderSpec = 13;\n'
                      '\t\t\tname = "Embed Foundation Extensions";\n'))
+    out.append(phase(APP_WATCH_EMBED, "PBXCopyFilesBuildPhase",
+                     "Embed Watch Content", [watch_embed],
+                     '\t\t\tdstPath = "$(CONTENTS_FOLDER_PATH)/Watch";\n'
+                     '\t\t\tdstSubfolderSpec = 16;\n'
+                     '\t\t\tname = "Embed Watch Content";\n'))
     out.append("/* End PBXCopyFilesBuildPhase section */\n\n"
                "/* Begin PBXFileReference section */\n")
     out += [f"\t\t{line}\n" for line in file_refs.values()]
@@ -294,12 +379,13 @@ def build_project(team):
                "/* Begin PBXFrameworksBuildPhase section */\n")
     out.append(phase(APP_FW, "PBXFrameworksBuildPhase", "Frameworks", []))
     out.append(phase(EXT_FW, "PBXFrameworksBuildPhase", "Frameworks", []))
+    out.append(phase(WATCH_FW, "PBXFrameworksBuildPhase", "Frameworks", []))
     out.append("/* End PBXFrameworksBuildPhase section */\n\n"
                "/* Begin PBXGroup section */\n")
     out.append(f'''\t\t{MAIN} = {{
 \t\t\tisa = PBXGroup;
 \t\t\tchildren = (
-{id_list([G_APP, G_SHARED, G_EXT, G_CFG, G_PROD])}\t\t\t);
+{id_list([G_APP, G_SHARED, G_EXT, G_WATCH, G_CFG, G_PROD])}\t\t\t);
 \t\t\tsourceTree = "<group>";
 \t\t}};
 ''')
@@ -307,7 +393,8 @@ def build_project(team):
                      [ref_ids[("LaufTracker", "Assets.xcassets")]]
                      + [ref_ids[("LaufTracker", f)] for f in APP_FILES]))
     out.append(group(G_SHARED, "Shared",
-                     [ref_ids[("Shared", f)] for f in SHARED_FILES]))
+                     [ref_ids[("Shared", f)]
+                      for f in SHARED_FILES + WATCH_SHARED_FILES]))
     out.append(group(G_EXT, "ShareExtension",
                      [ref_ids[("ShareExtension", f)] for f in
                       EXT_FILES + ["Info.plist",
@@ -315,15 +402,24 @@ def build_project(team):
     out.append(group(G_CFG, "Config",
                      [ref_ids[("Config", "Info.plist")],
                       ref_ids[("Config", "LaufTracker.entitlements")]]))
-    out.append(group(G_PROD, "Products", [APP_PROD, EXT_PROD], path=False))
+    out.append(group(G_WATCH, "LaufTrackerWatch",
+                     [ref_ids[("LaufTrackerWatch", f)] for f in
+                      ["Assets.xcassets"] + WATCH_FILES
+                      + ["Info.plist", "LaufTrackerWatch.entitlements"]]))
+    out.append(group(G_PROD, "Products", [APP_PROD, EXT_PROD, WATCH_PROD],
+                     path=False))
     out.append("/* End PBXGroup section */\n\n"
                "/* Begin PBXNativeTarget section */\n")
     out.append(target(APP_T, "LaufTracker", APP_LIST,
-                      [APP_SRC, APP_FW, APP_RES, APP_EMBED], [DEP], APP_PROD,
+                      [APP_SRC, APP_FW, APP_RES, APP_EMBED, APP_WATCH_EMBED],
+                      [DEP, WATCH_DEP], APP_PROD,
                       "com.apple.product-type.application"))
     out.append(target(EXT_T, "ShareExtension", EXT_LIST,
                       [EXT_SRC, EXT_FW, EXT_RES], [], EXT_PROD,
                       "com.apple.product-type.app-extension"))
+    out.append(target(WATCH_T, "LaufTrackerWatch", WATCH_LIST,
+                      [WATCH_SRC, WATCH_FW, WATCH_RES], [], WATCH_PROD,
+                      "com.apple.product-type.application"))
     out.append("/* End PBXNativeTarget section */\n\n"
                "/* Begin PBXProject section */\n")
     out.append(f'''\t\t{PROJ} /* Project object */ = {{
@@ -337,6 +433,9 @@ def build_project(team):
 \t\t\t\t\t\tCreatedOnToolsVersion = 15.3;
 \t\t\t\t\t}};
 \t\t\t\t\t{EXT_T} = {{
+\t\t\t\t\t\tCreatedOnToolsVersion = 27.2;
+\t\t\t\t\t}};
+\t\t\t\t\t{WATCH_T} = {{
 \t\t\t\t\t\tCreatedOnToolsVersion = 27.2;
 \t\t\t\t\t}};
 \t\t\t\t}};
@@ -357,6 +456,7 @@ def build_project(team):
 \t\t\ttargets = (
 \t\t\t\t{APP_T},
 \t\t\t\t{EXT_T},
+\t\t\t\t{WATCH_T},
 \t\t\t);
 \t\t}};
 ''')
@@ -365,16 +465,25 @@ def build_project(team):
     out.append(phase(APP_RES, "PBXResourcesBuildPhase", "Resources",
                      app_resources))
     out.append(phase(EXT_RES, "PBXResourcesBuildPhase", "Resources", []))
+    out.append(phase(WATCH_RES, "PBXResourcesBuildPhase", "Resources",
+                     watch_resources))
     out.append("/* End PBXResourcesBuildPhase section */\n\n"
                "/* Begin PBXSourcesBuildPhase section */\n")
     out.append(phase(APP_SRC, "PBXSourcesBuildPhase", "Sources", app_sources))
     out.append(phase(EXT_SRC, "PBXSourcesBuildPhase", "Sources", ext_sources))
+    out.append(phase(WATCH_SRC, "PBXSourcesBuildPhase", "Sources",
+                     watch_sources))
     out.append("/* End PBXSourcesBuildPhase section */\n\n"
                "/* Begin PBXTargetDependency section */\n")
     out.append(f'''\t\t{DEP} /* PBXTargetDependency */ = {{
 \t\t\tisa = PBXTargetDependency;
 \t\t\ttarget = {EXT_T} /* ShareExtension */;
 \t\t\ttargetProxy = {PROXY} /* PBXContainerItemProxy */;
+\t\t}};
+\t\t{WATCH_DEP} /* PBXTargetDependency */ = {{
+\t\t\tisa = PBXTargetDependency;
+\t\t\ttarget = {WATCH_T} /* LaufTrackerWatch */;
+\t\t\ttargetProxy = {WATCH_PROXY} /* PBXContainerItemProxy */;
 \t\t}};
 ''')
     out.append("/* End PBXTargetDependency section */\n\n"
@@ -386,6 +495,8 @@ def build_project(team):
         config(APP_RELEASE, "Release", app),
         config(EXT_DEBUG, "Debug", ext),
         config(EXT_RELEASE, "Release", ext),
+        config(WATCH_DEBUG, "Debug", watch),
+        config(WATCH_RELEASE, "Release", watch),
     ]
     out.append("/* End XCBuildConfiguration section */\n\n"
                "/* Begin XCConfigurationList section */\n")
@@ -394,6 +505,8 @@ def build_project(team):
         (APP_LIST, APP_DEBUG, APP_RELEASE, 'PBXNativeTarget "LaufTracker"'),
         (EXT_LIST, EXT_DEBUG, EXT_RELEASE,
          'PBXNativeTarget "ShareExtension"'),
+        (WATCH_LIST, WATCH_DEBUG, WATCH_RELEASE,
+         'PBXNativeTarget "LaufTrackerWatch"'),
     ]
     for list_id, debug, release, owner in config_lists:
         out.append(f'''\t\t{list_id} /* Build configuration list for {owner} */ = {{

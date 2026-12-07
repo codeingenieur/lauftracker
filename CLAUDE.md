@@ -54,6 +54,7 @@ LaufTracker/                 App target
                              zones/TRIMP, VDOT prediction
   HealthViews.swift          Watch workout row/detail, heart-rate zones, stats sections for fitness + weekly load
   HealthWriter.swift         Writes app runs to Apple Health (workout, route, pauses, energy), skips watch duplicates
+  PhoneWatchBridge.swift     WatchConnectivity, iPhone side: sends plan days, live run status; runs remote commands
   Models.swift               SwiftData: Run, Exercise, SessionDone; ExerciseCategory; Fmt (formatting)
   TrainingPlan.swift         Plan as a pure function (nothing stored), racket-sport logic, exercise picks per session
   PlanView.swift             Plan tab: one row per day (main task + add-ons like stretching), session detail
@@ -69,6 +70,9 @@ LaufTracker/                 App target
 Shared/SharedStore.swift     In the app AND the extension: buffer for shared exercises (app group UserDefaults)
 Shared/TextRecognizer.swift  In the app AND the extension: Vision OCR for screenshots
 ShareExtension/              Share extension (SwiftUI form, LinkPresentation for the title)
+Shared/WatchLink.swift       In the app AND the watch app: message keys, plan day, run-walk intervals, remote commands
+LaufTrackerWatch/            Watch app (watchOS 10+), embedded in the iPhone app: today's session, runs recorded on the
+                             watch (HKWorkoutSession + route, km taps, run-walk interval guidance), remote for iPhone runs
 Config/                      Info.plist (UIBackgroundModes only), entitlements (app group, HealthKit)
 scripts/                     build-sim.sh, install-device.sh, lint.sh
 tools/sketches/              poses.py (sketch data), render.py (preview), generate_swift.py
@@ -85,7 +89,8 @@ scripts/build-sim.sh          # compile check, no signing needed – after EVERY
 scripts/lint.sh               # swift-format + SwiftLint + PEP 8/257 – after EVERY code change
 scripts/install-device.sh     # build + install on the connected iPhone + launch (team ID detected automatically)
 ```
-- Bundle IDs: `de.tobias.lauftracker`, extension `de.tobias.lauftracker.share`; app group `group.de.tobias.lauftracker`.
+- Bundle IDs: `de.tobias.lauftracker`, extension `de.tobias.lauftracker.share`, watch app
+  `de.tobias.lauftracker.watchkitapp`; app group `group.de.tobias.lauftracker`.
 - Signing: automatic, **free personal team** → the app runs for 7 days, then run `install-device.sh` again.
 - On the very first launch the user has to trust the developer
   (Settings → General → VPN & Device Management).
@@ -109,6 +114,9 @@ scripts/install-device.sh     # build + install on the connected iPhone + launch
   `tools/plantest/Stubs.swift` in sync when `Exercise` gets new fields.
 
 ## Known limitations
+- **Watch app with the free team:** the watch must be known to Xcode (Developer Mode on the watch, watch shown in
+  Xcode → Devices) before `install-device.sh`, otherwise its profile only lists the iPhone and the watch refuses the app.
+  Starting an iPhone run from the watch needs the iPhone app in the foreground (iOS only starts background GPS there).
 - **App group with the free team:** works (tested 2026-12-06). Free teams may only register a limited number of
   app IDs per week – don't add targets/bundle IDs without a good reason.
 - **HealthKit with the free team:** works (2026-12-06). Reads watch data; writes only runs recorded in the app

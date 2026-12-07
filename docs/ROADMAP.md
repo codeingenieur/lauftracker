@@ -13,9 +13,9 @@
 - [ ] Test with the user: share a real Instagram/YouTube screenshot, check the results
 - [x] Instagram folder "Dehnenundso" reviewed, 12 exercises imported (2026-12-06)
 - [x] App runs are written to Apple Health with route (2026-12-06)
+- [x] Watch app: today's session, runs on the watch with run-walk guidance, remote for iPhone runs (2026-12-07)
 
 ## Later (not decided by the user yet – ask first)
-- Start runs directly on the watch
 - Guided workout mode for core days: exercise by exercise with timer/countdown and voice
 - Live Activity on the lock screen during a run
 - YouTube description import via the YouTube Data API (needs a free API key)

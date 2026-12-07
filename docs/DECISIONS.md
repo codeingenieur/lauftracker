@@ -34,6 +34,12 @@ Before acting on a new idea, check here whether it was already rejected or delib
 - **"You plan for me":** Claude created the 17-week plan; the user only adjusts racket sport day, reminders and
   target time.
 - **Equipment:** bodyweight and a foam roller; **one adjustable dumbbell, 3–10 kg** (mentioned Dec 6 – earlier we assumed no weights).
+- **Watch app (Dec 7):** the user wanted both a standalone run on the watch (phone stays home) and a remote for runs
+  recorded on the iPhone; runs may start on either device. Watch runs are saved to Health by the watch and show up
+  in the iPhone history like any watch workout; app runs overlapping a watch run are not written to Health (no
+  double rings). The watch app knows the plan via the application context (next 7 days), so run-walk intervals
+  are guided with taps (run = two taps, walk = long buzz) even without the phone. Other sports stay with Apple's
+  Workout app.
 - **Runs go to Apple Health (Dec 6):** the user starts runs in the app and wants them in Health; padel and other
   sports are started on the watch, not in the app. So the app writes only its own runs (outdoor running workout
   with route, pause events, distance and an energy estimate of 1 kcal/kg/km) and doesn't read them back. Runs

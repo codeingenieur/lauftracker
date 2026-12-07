@@ -5,10 +5,11 @@ import SwiftUI
 struct LaufTrackerApp: App {
     @State private var tracker = RunTracker()
     @State private var health = HealthStore()
+    @State private var watch = PhoneWatchBridge()
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(watch: watch)
                 .environment(tracker)
                 .environment(health)
         }
@@ -17,6 +18,8 @@ struct LaufTrackerApp: App {
 }
 
 struct ContentView: View {
+    let watch: PhoneWatchBridge
+    @Environment(RunTracker.self) private var tracker
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.modelContext) private var context
     @Query(filter: #Predicate<Exercise> { $0.isNew == true }) private var newExercises: [Exercise]
@@ -50,6 +53,7 @@ struct ContentView: View {
             ImportReviewView(source: source)
         }
         .task {
+            watch.start(tracker: tracker, context: context, health: health)
             ExerciseLibrary.seedIfNeeded(context)
             importShares()
             await Reminders.refresh()
@@ -59,6 +63,7 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             importShares()
+            watch.sendPlan()  // the day may have changed, or the plan settings
             Task {
                 await Reminders.refresh()
                 await health.refresh(runs: runs.map(\.interval))
