@@ -40,11 +40,19 @@ final class WorkoutManager: NSObject {
     @ObservationIgnored private let location = CLLocationManager()
     @ObservationIgnored private var ticker: Task<Void, Never>?
     @ObservationIgnored private var averageHeartRate: Double?
+    /// Set by `discard()`: the session ends without saving anything.
+    @ObservationIgnored private var isDiscarding = false
+    /// The workout just saved, so the summary can delete it again.
+    @ObservationIgnored private var savedWorkout: HKWorkout?
 
     // MARK: Permissions
 
     func requestAuthorization() async {
-        let share: Set<HKSampleType> = [HKObjectType.workoutType(), HKSeriesType.workoutRoute()]
+        // Distance and energy are written by the live builder – and need write access to be deleted again.
+        let share: Set<HKSampleType> = [
+            HKObjectType.workoutType(), HKSeriesType.workoutRoute(), HKQuantityType(.distanceWalkingRunning),
+            HKQuantityType(.activeEnergyBurned),
+        ]
         let read: Set<HKObjectType> = [
             HKQuantityType(.heartRate), HKQuantityType(.distanceWalkingRunning),
             HKQuantityType(.activeEnergyBurned), HKObjectType.workoutType(),
@@ -109,6 +117,36 @@ final class WorkoutManager: NSObject {
         session?.end()
     }
 
+    /// Ends a run started by mistake without saving anything to Health.
+    func discard() {
+        guard phase == .running || phase == .paused else { return }
+        isDiscarding = true
+        phase = .ending
+        session?.end()
+    }
+
+    /// Removes the run just saved (workout, route, distance, energy) from Health and returns to the start screen.
+    func deleteSavedRun() async {
+        if let workout = savedWorkout {
+            let linked = HKQuery.predicateForObjects(from: workout)
+            let types: [HKSampleType] = [
+                HKSeriesType.workoutRoute(), HKQuantityType(.distanceWalkingRunning),
+                HKQuantityType(.activeEnergyBurned),
+            ]
+            for type in types {
+                _ = try? await store.deleteObjects(of: type, predicate: linked)
+            }
+            do {
+                try await store.delete(workout)
+            } catch {
+                errorText = "Löschen fehlgeschlagen: \(error.localizedDescription)"
+                return
+            }
+        }
+        WKInterfaceDevice.current().play(.click)
+        reset()
+    }
+
     /// Back to the start screen after the summary.
     func dismissSummary() {
         reset()
@@ -157,11 +195,22 @@ final class WorkoutManager: NSObject {
         ticker?.cancel()
         location.stopUpdatingLocation()
         guard let builder else { return }
+        if isDiscarding {
+            // Never calling finishWorkout keeps the run out of Health entirely.
+            try? await builder.endCollection(at: end)
+            builder.discardWorkout()
+            routeBuilder?.discard()
+            WKInterfaceDevice.current().play(.directionDown)
+            reset()
+            return
+        }
         do {
             try await builder.endCollection(at: end)
-            if let workout = try await builder.finishWorkout(), let routeBuilder {
+            let workout = try await builder.finishWorkout()
+            if let workout, let routeBuilder {
                 _ = try? await routeBuilder.finishRoute(with: workout, metadata: nil)
             }
+            savedWorkout = workout
             summary = Summary(
                 duration: builder.elapsedTime(at: end), distance: distance, averageHeartRate: averageHeartRate,
                 energy: energy)
@@ -188,6 +237,8 @@ final class WorkoutManager: NSObject {
         intervalPosition = nil
         summary = nil
         errorText = nil
+        isDiscarding = false
+        savedWorkout = nil
         phase = .idle
     }
 }

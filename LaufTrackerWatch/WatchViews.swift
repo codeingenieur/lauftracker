@@ -122,6 +122,7 @@ private struct WorkoutMetrics: View {
 
 private struct WorkoutControls: View {
     @Environment(WorkoutManager.self) private var workout
+    @State private var confirmDiscard = false
 
     var body: some View {
         VStack(spacing: 10) {
@@ -132,8 +133,16 @@ private struct WorkoutControls: View {
             }
             Button("Beenden", systemImage: "stop.fill", role: .destructive) { workout.end() }
                 .disabled(workout.phase == .ending || workout.phase == .starting)
+            Button("Verwerfen", systemImage: "trash") { confirmDiscard = true }
+                .disabled(workout.phase == .ending)
         }
         .padding(.horizontal)
+        .confirmationDialog("Lauf verwerfen?", isPresented: $confirmDiscard) {
+            Button("Verwerfen", role: .destructive) { workout.discard() }
+            Button("Weiterlaufen", role: .cancel) {}
+        } message: {
+            Text("Nichts wird gespeichert.")
+        }
     }
 }
 
@@ -141,6 +150,7 @@ private struct WorkoutControls: View {
 
 struct WatchSummaryView: View {
     @Environment(WorkoutManager.self) private var workout
+    @State private var confirmDelete = false
 
     var body: some View {
         ScrollView {
@@ -165,7 +175,17 @@ struct WatchSummaryView: View {
                 Text("In Health gespeichert – die iPhone-App zeigt den Lauf im Verlauf.")
                     .font(.caption2).foregroundStyle(.secondary)
                 Button("Fertig") { workout.dismissSummary() }.tint(.orange)
+                Button("Lauf löschen", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                if let error = workout.errorText {
+                    Text(error).font(.caption2).foregroundStyle(.orange)
+                }
             }
+        }
+        .confirmationDialog("Lauf löschen?", isPresented: $confirmDelete) {
+            Button("Löschen", role: .destructive) { Task { await workout.deleteSavedRun() } }
+            Button("Behalten", role: .cancel) {}
+        } message: {
+            Text("Er wird auch aus Health entfernt.")
         }
     }
 }

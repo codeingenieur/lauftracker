@@ -79,6 +79,35 @@ extension HealthStore {
         }
     }
 
+    /// Workouts this app or its watch app wrote may be deleted from here; Health refuses others.
+    func canDelete(_ workout: HealthWorkout) -> Bool {
+        workout.bundleID.hasPrefix(Bundle.main.bundleIdentifier ?? "-")
+    }
+
+    /// Deletes a workout written by this app or its watch app, with its route, distance and energy.
+    /// Returns false if Health refused; a workout that's already gone counts as deleted.
+    @discardableResult
+    func deleteWorkout(id: UUID) async -> Bool {
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.workout(HKQuery.predicateForObject(with: id))], sortDescriptors: [], limit: 1)
+        guard let workout = try? await descriptor.result(for: store).first else { return true }
+        let linked = HKQuery.predicateForObjects(from: workout)
+        let types: [HKSampleType] = [
+            HKSeriesType.workoutRoute(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.activeEnergyBurned),
+        ]
+        for type in types {
+            _ = try? await store.deleteObjects(of: type, predicate: linked)
+        }
+        do {
+            try await store.delete(workout)
+            workouts.removeAll { $0.id == id }
+            return true
+        } catch {
+            lastError = "Health hat das Löschen abgelehnt: \(error.localizedDescription)"
+            return false
+        }
+    }
+
     // MARK: - Pieces
 
     private func quantitySample(

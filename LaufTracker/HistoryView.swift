@@ -6,6 +6,7 @@ struct HistoryView: View {
     @Query(sort: \Run.date, order: .reverse) private var runs: [Run]
     @Environment(\.modelContext) private var context
     @Environment(HealthStore.self) private var health
+    @State private var deleteFailed = false
 
     private enum Entry: Identifiable {
         case run(Run)
@@ -43,7 +44,7 @@ struct HistoryView: View {
                         }
                         .swipeActions {
                             Button(role: .destructive) {
-                                context.delete(run)
+                                delete(run)
                             } label: {
                                 Label("Löschen", systemImage: "trash")
                             }
@@ -53,6 +54,15 @@ struct HistoryView: View {
                             WorkoutDetailView(workout: workout)
                         } label: {
                             WorkoutRow(workout: workout)
+                        }
+                        .swipeActions {
+                            if health.canDelete(workout) {
+                                Button(role: .destructive) {
+                                    Task { deleteFailed = !(await health.deleteWorkout(id: workout.id)) }
+                                } label: {
+                                    Label("Löschen", systemImage: "trash")
+                                }
+                            }
                         }
                     }
                 }
@@ -67,6 +77,23 @@ struct HistoryView: View {
                 }
             }
             .navigationTitle("Verlauf")
+            .alert("Nicht gelöscht", isPresented: $deleteFailed) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(
+                    "Health erlaubt das hier nicht. Lösch das Training in der Fitness-App: Training antippen → Löschen."
+                )
+            }
+        }
+    }
+
+    /// Deletes an app run here and, if it was written there, in Health too.
+    private func delete(_ run: Run) {
+        let healthID = UUID(uuidString: run.healthWorkoutID)
+        context.delete(run)
+        try? context.save()
+        if let healthID {
+            Task { await health.deleteWorkout(id: healthID) }
         }
     }
 }
