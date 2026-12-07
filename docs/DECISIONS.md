@@ -80,6 +80,9 @@ Before acting on a new idea, check here whether it was already rejected or delib
 - Health data is not persisted; HealthKit stays the source of truth and is re-read on launch.
 
 ## Setup lessons
+- **Apple Watch not visible in Xcode 27 (Dec 7):** generic steps (cable, same Wi-Fi, restarts, iPhone hotspot – a
+  paired watch can't even join its own iPhone's hotspot) didn't help. Device Hub → "+" → Nearby Device did. Lesson:
+  research known issues first instead of trial and error. Details in CLAUDE.md (Known limitations).
 - Xcode 15.3 could not install on iOS 27 and no longer launched on the new macOS; the App Store only offered the
   Xcode update after the macOS upgrade. The iOS platform download is needed on first launch.
 - On the first device build macOS asks for keychain access for `codesign` → "Always Allow".

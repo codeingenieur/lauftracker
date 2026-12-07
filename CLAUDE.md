@@ -114,8 +114,13 @@ scripts/install-device.sh     # build + install on the connected iPhone + launch
   `tools/plantest/Stubs.swift` in sync when `Exercise` gets new fields.
 
 ## Known limitations
-- **Watch app with the free team:** the watch must be known to Xcode (Developer Mode on the watch, watch shown in
-  Xcode → Devices) before `install-device.sh`, otherwise its profile only lists the iPhone and the watch refuses the app.
+- **Watch app with the free team:** the watch must be known to Xcode, otherwise its profile only lists the iPhone and
+  the watch refuses the app. With Xcode 27 the watch did not show up by itself (cable, Wi-Fi, restarts didn't help);
+  what worked (2026-12-07): Device Hub → "+" → Nearby Device, then Developer Mode appears on the watch. The first
+  connection ("Connecting to Apple Watch…") takes a few minutes. Then build the `LaufTrackerWatch` scheme once for
+  the watch with `-allowProvisioningDeviceRegistration` so the profile includes it, run `install-device.sh`, and
+  install on the watch with `xcrun devicectl device install app --device <watch> build/…/Watch/LaufTrackerWatch.app`
+  (the first try may fail with IXRemoteErrorDomain 6, a retry worked).
   Starting an iPhone run from the watch needs the iPhone app in the foreground (iOS only starts background GPS there).
 - **App group with the free team:** works (tested 2026-12-06). Free teams may only register a limited number of
   app IDs per week – don't add targets/bundle IDs without a good reason.
