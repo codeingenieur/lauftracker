@@ -82,7 +82,8 @@ final class WorkoutManager: NSObject {
             location.delegate = self
             location.activityType = .fitness
             location.desiredAccuracy = kCLLocationAccuracyBest
-            location.allowsBackgroundLocationUpdates = true
+            // No allowsBackgroundLocationUpdates: it throws without a `location` background mode, and the running
+            // workout session already keeps the app (and GPS) alive with the screen off.
             location.startUpdatingLocation()
             phase = .running
             WKInterfaceDevice.current().play(.start)
