@@ -27,8 +27,10 @@ struct HealthWorkout: Identifiable, Hashable {
     let avgHR: Double?
     let maxHR: Double?
     let source: String
-    /// The app that wrote the workout – used to skip the runs this app wrote itself.
+    /// The app that wrote the workout. Health files the watch app under the iPhone app's id too.
     var bundleID: String = ""
+    /// Written by the iPhone app itself (from a run in SwiftData) – not by the watch app.
+    var isFromPhoneApp = false
 
     static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
@@ -201,9 +203,9 @@ final class HealthStore {
         let cal = Calendar.current
         let since = cal.date(byAdding: .day, value: -Self.workoutDays, to: now) ?? now
         do {
-            // Runs this app wrote are already in the history from SwiftData – don't read them back.
-            let ownBundle = Bundle.main.bundleIdentifier
-            workouts = try await loadWorkouts(since: since).filter { $0.bundleID != ownBundle }
+            // Runs the iPhone app wrote are already in the history from SwiftData – don't read them back.
+            // Runs from the watch app carry the same bundle id, so tell them apart by the recording device.
+            workouts = try await loadWorkouts(since: since).filter { !$0.isFromPhoneApp }
             let intervals = workouts.map(\.interval) + runs.filter { $0.end >= since }
             heartRates = try await loadHeartRates(in: intervals)
             vo2Max = try await loadValues(
@@ -239,7 +241,9 @@ final class HealthStore {
                 avgHR: hr?.averageQuantity()?.doubleValue(for: Self.bpm),
                 maxHR: hr?.maximumQuantity()?.doubleValue(for: Self.bpm),
                 source: workout.sourceRevision.source.name,
-                bundleID: workout.sourceRevision.source.bundleIdentifier)
+                bundleID: workout.sourceRevision.source.bundleIdentifier,
+                isFromPhoneApp: workout.sourceRevision.source.bundleIdentifier == Bundle.main.bundleIdentifier
+                    && !(workout.sourceRevision.productType ?? "").hasPrefix("Watch"))
         }
     }
 

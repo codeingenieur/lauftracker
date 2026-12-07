@@ -175,3 +175,43 @@ struct RunDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 }
+
+// MARK: - Deleting watch workouts
+
+extension View {
+    /// Toolbar trash button for a workout this app or its watch app wrote (others can't be deleted from here).
+    func deleteButton(for workout: HealthWorkout) -> some View {
+        modifier(WorkoutDeletion(workout: workout))
+    }
+}
+
+private struct WorkoutDeletion: ViewModifier {
+    let workout: HealthWorkout
+    @Environment(HealthStore.self) private var health
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmDelete = false
+    @State private var deleteFailed = false
+
+    func body(content: Content) -> some View {
+        content
+            .toolbar {
+                if health.canDelete(workout) {
+                    Button("Löschen", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                }
+            }
+            .confirmationDialog("Training löschen?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Löschen", role: .destructive) {
+                    Task {
+                        if await health.deleteWorkout(id: workout.id) { dismiss() } else { deleteFailed = true }
+                    }
+                }
+            } message: {
+                Text("Es wird auch aus Apple Health entfernt.")
+            }
+            .alert("Nicht gelöscht", isPresented: $deleteFailed) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Health erlaubt das hier nicht. Lösch das Training in der Fitness-App.")
+            }
+    }
+}

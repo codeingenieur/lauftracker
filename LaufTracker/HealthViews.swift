@@ -86,6 +86,7 @@ struct WorkoutDetailView: View {
         }
         .navigationTitle(workout.name)
         .navigationBarTitleDisplayMode(.inline)
+        .deleteButton(for: workout)
     }
 }
 
